@@ -1,10 +1,26 @@
-import react from "@vitejs/plugin-react";
 import { imagetools } from "vite-imagetools";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-  plugins: [react(), imagetools()],
-  build: { outDir: "build" },
-  ssr: { noExternal: true },
+// The dev server renders pages the way the build does, and reloads when their code changes.
+const renderPages = {
+  name: "render-pages",
+  apply: "serve",
+  transformIndexHtml: {
+    order: "pre",
+    async handler(html, { server, originalUrl }) {
+      const { renderDocument } = await server.ssrLoadModule("/src/entry-server.jsx");
+      return renderDocument(html, originalUrl);
+    },
+  },
+  hotUpdate({ file, server }) {
+    if (/\/src\/.*\.(jsx?|md)$/.test(file)) server.ws.send({ type: "full-reload" });
+  },
+};
+
+export default defineConfig(({ command }) => ({
+  plugins: [renderPages, imagetools()],
+  build: { outDir: "build", ssrEmitAssets: true },
+  // The build bundles React; the dev server must load it as a normal package.
+  ssr: { noExternal: command === "build" ? true : [] },
   test: { environment: "jsdom", testTimeout: 30_000 },
-});
+}));

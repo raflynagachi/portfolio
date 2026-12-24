@@ -1,42 +1,50 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import App from "./App.jsx";
 import { certifications } from "./content/certifications.js";
 import { experience } from "./content/experience.js";
 import { imageFor } from "./content/images.js";
+import { posts, readPost } from "./content/posts.js";
 import { projects } from "./content/projects.js";
-import { pages, renderPage } from "./entry-server.jsx";
-import { routes } from "./routes.js";
+import { start, step } from "./dragon.js";
+import { files, renderDocument, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
+import { pages, routes } from "./routes.js";
 
-beforeAll(() => {
-  window.scrollTo = vi.fn(); // jsdom has no layout
-});
 afterEach(cleanup);
 
-const visit = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-
+const visit = (url) => render(<App url={url} />);
 const hrefs = () => screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+const template = '<html lang="en"><head><!--head--></head><body><!--app--></body></html>';
 
-test.each(routes)("$path has one h1, its own title and is in the navigation", ({ path, title }) => {
+test("the public addresses stay the same", () => {
+  expect(pages.map(({ path }) => path)).toEqual(["/", "/about", "/project", "/blog"]);
+});
+
+test.each(routes)("$path has one h1, is reachable and has all its text", ({ path, post }) => {
   visit(path);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  expect(document.title).toBe(title);
-  expect(hrefs()).toContain(path);
+  if (!post) expect(hrefs()).toContain(path);
+  expect(document.body.innerHTML).not.toContain("undefined");
+  for (const element of document.querySelectorAll("h1, h2, h3, p, dt, dd, mark, button.button, nav a"))
+    expect(element.textContent.trim()).not.toBe("");
 });
 
-test("the project page links to every project", () => {
+test("the navigation marks where you are", () => {
+  visit("/about");
+  expect(document.querySelector("nav [aria-current]").getAttribute("href")).toBe("/about");
+  cleanup();
+  visit("/blog/example-post");
+  expect(document.querySelector("nav [aria-current]").getAttribute("href")).toBe("/blog");
+});
+
+test("the project page links to every repo and preview", () => {
   visit("/project");
-  expect(hrefs()).toEqual(expect.arrayContaining(projects.map(({ url }) => url)));
+  const urls = projects.flatMap(({ repo, preview }) => (preview ? [repo, preview] : [repo]));
+  expect(hrefs()).toEqual(expect.arrayContaining(urls));
 });
 
-test("the certification page shows every certificate", () => {
-  visit("/certification");
+test("the about page shows every certificate", () => {
+  visit("/about");
   const text = document.body.textContent;
   for (const { title } of certifications) expect(text).toContain(title);
 });
@@ -57,11 +65,84 @@ test("a missing image fails loudly instead of rendering a broken picture", () =>
 });
 
 test("every page prerenders to its own file with its own head", () => {
-  expect(new Set(pages.map(({ file }) => file)).size).toBe(routes.length + 1);
+  expect(new Set(files.map(({ file }) => file)).size).toBe(routes.length + 1);
   for (const { path, title } of routes) {
-    const { head, html } = renderPage(path);
-    expect(head).toContain(`<title>${title}</title>`);
-    expect(html).toContain("<h1");
+    const doc = new DOMParser().parseFromString(renderDocument(template, path), "text/html");
+    expect(doc.title).toBe(title);
+    expect(doc.querySelector("h1")).not.toBeNull();
   }
-  expect(renderPage("/404").head).toContain("noindex");
+  expect(renderDocument(template, "/404")).toContain("noindex");
+});
+
+test("the sitemap and llms.txt list every page", () => {
+  for (const { path } of routes) {
+    expect(renderSitemap()).toContain(`vercel.app${path}</loc>`);
+    expect(renderLlmsTxt()).toContain(`vercel.app${path})`);
+  }
+  expect(renderLlmsTxt()).not.toMatch(/undefined|\[object/);
+});
+
+test.each(routes)("$path tells search engines who Naga is, with no dangling references", ({ path }) => {
+  const doc = new DOMParser().parseFromString(renderDocument(template, path), "text/html");
+  const json = doc.querySelector('script[type="application/ld+json"]').textContent;
+  const { "@graph": graph } = JSON.parse(json);
+  expect(graph.find((item) => item["@type"] === "Person").alternateName).toContain("Naga");
+  const ids = graph.map((item) => item["@id"]);
+  for (const [, id] of json.matchAll(/\{"@id":"([^"]+)"\}/g)) expect(ids).toContain(id);
+});
+
+test("the blog lists every post, and each post opens", () => {
+  visit("/blog");
+  for (const { slug } of posts) {
+    expect(hrefs()).toContain(`/blog/${slug}`);
+    expect(renderDocument(template, `/blog/${slug}`)).toContain('"BlogPosting"');
+  }
+});
+
+test("a post shows its tags, and works without any", () => {
+  const post = "---\ntitle: a\ndescription: b\ndate: 2027-01-31\n";
+  expect(readPost(`${post}tags: Go, Databases,\n---\nhi`, "a.md").tags).toEqual(["Go", "Databases"]);
+  expect(readPost(`${post}---\nhi`, "a.md").tags).toEqual([]);
+  const { slug, tags } = posts.find((each) => each.tags.length);
+  visit(`/blog/${slug}`);
+  expect([...document.querySelectorAll(".tags li")].map((tag) => tag.textContent)).toEqual(tags);
+  expect(renderDocument(template, `/blog/${slug}`)).toContain('"keywords"');
+});
+
+test("a post shows its reading time and, when it has one, a TL;DR", () => {
+  const head = "---\ntitle: a\ndescription: b\ndate: 2027-01-31\n---\n";
+  expect(readPost(`${head}hi`, "a.md").minutes).toBe(1);
+  expect(readPost(head + "word ".repeat(201), "a.md").minutes).toBe(2);
+  const { slug, tldr, minutes } = posts.find((post) => post.tldr);
+  visit(`/blog/${slug}`);
+  expect(document.querySelector(".tldr p").textContent).toBe(tldr);
+  expect(document.querySelector("header.intro").textContent).toContain(`${minutes} min read`);
+});
+
+test("a post can be shared", () => {
+  const { slug, title } = posts[0];
+  visit(`/blog/${slug}`);
+  const copy = document.querySelector("[data-copy]").dataset.copy;
+  expect(copy).toMatch(new RegExp(`^https://.+/blog/${slug}$`));
+  const shared = hrefs().filter((href) => href.includes(encodeURIComponent(copy)));
+  expect(shared).toHaveLength(2);
+  expect(new URL(shared[1]).searchParams.get("text")).toBe(`${title} ${copy}`);
+});
+
+test("a post with a missing title or a bad date stops the build", () => {
+  expect(() => readPost("no header", "a.md")).toThrow(/---/);
+  expect(() => readPost("---\ndate: 2027-01-31\n---\nhi", "a.md")).toThrow(/no title/);
+  expect(() => readPost("---\ntitle: a: b\ndescription: c\ndate: soon\n---\nhi", "a.md")).toThrow(/date/);
+});
+
+test("the dragon grows when it eats, wraps at the edge, never turns back and stops at its tail", () => {
+  let state = start();
+  const length = state.body.length;
+  for (let i = 0; i < 3; i++) state = step(state, "right", () => 0);
+  expect([state.eaten, state.body.length]).toEqual([1, length + 1]);
+  expect(step(state, "left").heading).toBe("right");
+  for (let i = 0; i < 4; i++) state = step(state, "right");
+  expect(state.body[0]).toEqual([0, 4]);
+  state = step(step(step(state, "down"), "left"), "up");
+  expect(state.over).toBe(true);
 });

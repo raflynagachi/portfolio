@@ -1,0 +1,185 @@
+/* A blog post, as Markdown produces it. */
+.post {
+  padding-top: 40px;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.post > * + * {
+  margin-top: 20px;
+}
+
+.post h2 {
+  margin-top: 44px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.post h3 {
+  margin-top: 32px;
+  font-weight: 600;
+}
+
+.post h2 + *,
+.post h3 + * {
+  margin-top: 10px;
+}
+
+.post ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.post ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.post li + li {
+  margin-top: 6px;
+}
+
+.post blockquote {
+  margin-inline: 0;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--yellow);
+}
+
+.post code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--line);
+  font: 0.875em/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.post pre {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.post pre code {
+  padding: 0;
+  background: none;
+}
+
+.post img {
+  border-radius: var(--radius);
+}
+
+.post figure {
+  margin: 32px 0;
+}
+
+.post figure img {
+  margin-inline: auto;
+}
+
+/* Diagrams reach the edge, so rounding would cut their corners. */
+.post img[src$=".svg"] {
+  border-radius: 0;
+}
+
+.post figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tldr {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--yellow);
+  line-height: 1.6;
+}
+
+.tldr strong {
+  font-weight: 600;
+}
+
+.read-time {
+  display: block;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+  margin-block: -10px;
+}
+
+.share {
+  position: relative;
+}
+
+.share summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -13px;
+  border-radius: 22px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.share summary::-webkit-details-marker {
+  display: none;
+}
+
+.share summary:hover,
+.share[open] summary {
+  color: var(--ink);
+}
+
+.share ul {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  width: 168px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ground);
+}
+
+.share a,
+.share button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share a:hover,
+.share button:hover {
+  background: var(--blue);
+}
+
+@media (scripting: none) {
+  .share__copy {
+    display: none;
+  }
+}

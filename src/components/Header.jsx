@@ -1,55 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
 import { profile } from "../content/profile.js";
-import { routes } from "../routes.js";
+import { ui } from "../content/ui.js";
+import { pages } from "../routes.js";
 
-export default function Header() {
-  const { pathname } = useLocation();
-  // The menu remembers the page it was opened on, so any navigation closes it.
-  const [openOn, setOpenOn] = useState(null);
-  const open = openOn === pathname;
-  const toggleRef = useRef(null);
-  const close = () => setOpenOn(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-      setOpenOn(null);
-      toggleRef.current.focus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
-  const closeWhenFocusLeaves = ({ currentTarget, relatedTarget }) => {
-    if (relatedTarget && !currentTarget.contains(relatedTarget)) close();
-  };
-
+export default function Header({ page }) {
   return (
-    <header className="header" onBlur={closeWhenFocusLeaves}>
-      <div className="wrap header__bar">
-        <Link className="header__name" to="/" onClick={close}>
-          {profile.shortName}
-        </Link>
-        <button
-          ref={toggleRef}
-          className="header__toggle"
-          type="button"
-          aria-expanded={open}
-          aria-controls="menu"
-          onClick={() => setOpenOn(open ? null : pathname)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-        <nav className="header__nav" id="menu" aria-label="Main">
-          {routes.map(({ path, label }) => (
-            <NavLink key={path} to={path} end onClick={close}>
+    <header className="header wrap">
+      <a className="header__name" href="/" aria-current={page.path === "/" ? "page" : undefined}>
+        {profile.shortName}
+      </a>
+      <nav className="header__nav" aria-label={ui.mainNav}>
+        {pages
+          .filter(({ label }) => label)
+          .map(({ path, label }) => (
+            <a
+              key={path}
+              href={path}
+              aria-current={path === page.path ? "page" : path === page.section ? "true" : undefined}
+            >
               {label}
-            </NavLink>
+            </a>
           ))}
-        </nav>
-      </div>
+      </nav>
+      <button className="theme" type="button" aria-label={ui.theme} title={ui.theme}>
+        <svg className="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor" />
+        </svg>
+      </button>
     </header>
   );
 }

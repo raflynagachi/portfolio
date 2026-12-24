@@ -1,0 +1,55 @@
+.dragon {
+  margin-top: 20px;
+}
+
+.dragon__board {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--blue);
+}
+
+.dragon canvas {
+  width: 100%;
+  height: auto;
+}
+
+/* While playing, a swipe steers the dragon instead of scrolling the page. */
+.is-playing canvas {
+  touch-action: none;
+}
+
+.dragon__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.button {
+  flex: none;
+  min-width: 108px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--ground);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:hover {
+  opacity: 0.85;
+}
+
+/* Without scripts there is no game to show. */
+@media (scripting: none) {
+  .section:has(.dragon) {
+    display: none;
+  }
+}
