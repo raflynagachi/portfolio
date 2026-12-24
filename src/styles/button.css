@@ -1,0 +1,60 @@
+.button {
+  --fill: var(--blue);
+  --label: #fff;
+  --edge: var(--fill);
+  --fill-hover: var(--blue-deep);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--label);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.button--outline {
+  --fill: transparent;
+  --label: var(--ink);
+  --edge: #8a8a8a;
+  --fill-hover: var(--tint);
+}
+
+.button--light {
+  --fill: #fff;
+  --label: var(--blue);
+  --fill-hover: #dfe7ff;
+}
+
+.button--light-outline {
+  --fill: transparent;
+  --edge: #fff;
+  --fill-hover: var(--blue-deep);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--fill-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+@media (max-width: 479px) {
+  .actions .button {
+    width: 100%;
+  }
+}
