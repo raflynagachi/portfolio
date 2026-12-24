@@ -1,0 +1,74 @@
+/* Rows of dated things: the short list on the home page, the full ones on the about page. */
+.entry__title {
+  font-size: var(--size-h3);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.job,
+.entry {
+  display: grid;
+  gap: 12px 24px;
+  padding-block: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.job {
+  position: relative;
+}
+
+.job:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.job:hover .card__link {
+  text-decoration-color: currentcolor;
+}
+
+.entry p:first-of-type {
+  margin-top: 8px;
+}
+
+.entry__details {
+  display: grid;
+  gap: 16px;
+  max-width: 40em;
+}
+
+.skills {
+  display: grid;
+  gap: 40px 24px;
+}
+
+.skills dt {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.skills dd {
+  max-width: 20em;
+  font: 400 1.25rem/1.45 var(--display);
+}
+
+@media (min-width: 600px) {
+  .skills {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .job {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .entry {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 40px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .skills {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

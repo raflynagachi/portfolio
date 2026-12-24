@@ -1,0 +1,125 @@
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1280px);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+/* For a section on the same ground as the one before it: one gap between them, not two. */
+.section--flush {
+  padding-top: 0;
+}
+
+.section--tinted {
+  background: var(--tint);
+}
+
+.section > h2,
+.section > .wrap > h2 {
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.section__more {
+  margin-top: clamp(32px, 4vw, 48px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.split {
+  display: grid;
+  gap: 48px 24px;
+}
+
+.split__text {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.split__text > p {
+  max-width: 34em;
+}
+
+.hero {
+  display: grid;
+  gap: 32px 24px;
+  padding-block: clamp(24px, 4vw, 48px);
+}
+
+.hero__text {
+  display: grid;
+  gap: 24px;
+}
+
+.hero .actions {
+  margin-top: 32px;
+}
+
+.hero h1 {
+  animation: arrive 700ms var(--ease) backwards;
+}
+
+/* Movement only, never opacity: the words are readable from the first frame. */
+@keyframes arrive {
+  from {
+    transform: translateY(20px);
+  }
+}
+
+.page-head {
+  display: grid;
+  gap: 24px;
+  padding-block: clamp(48px, 7vw, 96px);
+}
+
+.page-head--split {
+  row-gap: 40px;
+}
+
+.page-head--split .lead {
+  margin-top: 24px;
+}
+
+.facts {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+@media (min-width: 900px) {
+  .split,
+  .hero,
+  .page-head--split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero {
+    min-height: min(calc(100svh - var(--header)), 860px);
+  }
+
+  /* The title starts with the portrait, the buttons end with it. */
+  .hero__text {
+    align-content: space-between;
+  }
+
+  .split__text {
+    padding-right: 48px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero__text {
+    padding-right: 24px;
+  }
+}

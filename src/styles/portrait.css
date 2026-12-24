@@ -1,0 +1,43 @@
+.portrait {
+  /* The portrait is 31 by 38 cells. Whole-pixel cells keep its squares square. */
+  --cell: 7px;
+
+  display: grid;
+  place-items: end center;
+  padding-top: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--blue);
+}
+
+.portrait img {
+  width: calc(31 * var(--cell));
+  max-width: none;
+  image-rendering: pixelated;
+  animation: rise 640ms steps(8) backwards;
+}
+
+/* One step per cell, the way a sprite moves. */
+@keyframes rise {
+  from {
+    transform: translateY(calc(8 * var(--cell)));
+  }
+}
+
+@media (min-width: 600px) {
+  .portrait {
+    --cell: 11px;
+  }
+}
+
+@media (min-width: 900px) {
+  .portrait {
+    --cell: 12px;
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 780px) {
+  .portrait {
+    --cell: 16px;
+  }
+}

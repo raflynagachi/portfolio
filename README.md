@@ -1,17 +1,28 @@
-# portfolio
-## 🛠 Installation and Setup Instructions
+# Portfolio
 
-1. Make sure localhost is running. `sudo service apache2 start`
+Personal site of Rafly Rigan Nagachi: <https://raflynagachi.vercel.app>
 
-2. Installation: `npm install`
+Built with React and Vite. Every page is prerendered to static HTML.
 
-3. In the project directory, you can run: `npm start`
+## Run it
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-The page will reload if you make edits.
+Needs Node 22.12 or newer.
 
-## Usage Instructions
+```sh
+npm install
+npm run dev
+```
 
-Open the project folder and Navigate to `/src/components/`. <br/>
-You will find all the components used and you can edit your information accordingly.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Build the site into `build/` |
+| `npm run preview` | Serve the finished build |
+| `npm test` | Run the tests |
+| `npm run lint` | Check the code |
+
+## Edit the content
+
+All text lives in `src/content/`: `profile.js`, `experience.js`, `skills.js`, `projects.js` and `certifications.js`.
+
+To add a project, put its screenshot in `src/content/images/projects/` and add an entry to `projects.js`. Certificates work the same way. Images are resized and converted to WebP during the build.
