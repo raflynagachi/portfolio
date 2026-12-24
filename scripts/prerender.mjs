@@ -1,26 +1,25 @@
-// Runs after both Vite builds: writes one static HTML file per route into build/.
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+// Runs after both Vite builds: writes one static HTML file per page, the sitemap and llms.txt into build/.
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const outDir = path.resolve("build");
 const serverDir = path.resolve("node_modules/.prerender");
 
-const { pages, renderPage } = await import(
+const { files, renderDocument, renderLlmsTxt, renderSitemap } = await import(
   pathToFileURL(path.join(serverDir, "entry-server.js")).href
 );
 const template = await readFile(path.join(outDir, "index.html"), "utf8");
 
-for (const { url, file } of pages) {
-  const { head, html } = renderPage(url);
+for (const { url, file } of files) {
   const target = path.join(outDir, file);
   await mkdir(path.dirname(target), { recursive: true });
-  // Replacer functions: page text may contain "$&"-style patterns.
-  await writeFile(
-    target,
-    template.replace("<!--head-->", () => head).replace("<!--app-->", () => html),
-  );
+  await writeFile(target, renderDocument(template, url));
   console.log(`prerendered ${url} -> build/${file}`);
 }
+await writeFile(path.join(outDir, "sitemap.xml"), renderSitemap());
+await writeFile(path.join(outDir, "llms.txt"), renderLlmsTxt());
 
+// Only the pages use the pictures, so the server build is the one that produces them.
+await cp(path.join(serverDir, "assets"), path.join(outDir, "assets"), { recursive: true });
 await rm(serverDir, { recursive: true });

@@ -1,71 +1,80 @@
-import TimelineEntry from "../components/TimelineEntry.jsx";
+import ExternalLink from "../components/ExternalLink.jsx";
+import { certifications } from "../content/certifications.js";
 import { education, experience } from "../content/experience.js";
 import { profile } from "../content/profile.js";
-import { skillGroups } from "../content/skills.js";
-
-const facts = [
-  { name: "Based in", value: profile.location },
-  { name: "Languages", value: profile.languages.join(", ") },
-  { name: "Interests", value: profile.interests.join(", ") },
-];
+import { alsoUsed, monitoring, tools } from "../content/skills.js";
+import { ui } from "../content/ui.js";
 
 export default function About() {
   return (
     <>
-      <section className="page-head page-head--split wrap">
-        <div>
-          <h1>About {profile.shortName}</h1>
-          <p className="lead">{profile.summary}</p>
-        </div>
-        <dl className="facts">
-          {facts.map(({ name, value }) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="section section--flush wrap">
-        <h2>Work experience</h2>
-        {experience.map(({ id, company, role, period, highlights }) => (
-          <TimelineEntry
-            key={id}
-            id={id}
-            title={company}
-            subtitle={role}
-            period={period}
-            details={highlights}
-          />
+      <section className="intro wrap">
+        <h1>{ui.aboutMe}</h1>
+        {profile.about.map((paragraph) => (
+          <p key={paragraph} className="lead">
+            {paragraph}
+          </p>
         ))}
-      </section>
-
-      <section className="section section--tinted">
-        <div className="wrap">
-          <h2>Skills</h2>
-          <dl className="skills">
-            {skillGroups.map(({ name, skills }) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{skills.join(", ")}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
       </section>
 
       <section className="section wrap">
-        <h2>Education</h2>
-        {education.map(({ school, degree, period, result, activities }) => (
-          <TimelineEntry
-            key={school}
-            title={school}
-            subtitle={degree}
-            period={period}
-            details={[result, ...activities]}
-          />
-        ))}
+        <h2>{ui.whereIveBeen}</h2>
+        <ol className="rows">
+          {experience.map(({ company, period, note }, index) => (
+            <li key={company}>
+              <div>
+                <h3>
+                  {company}
+                  {index === 0 && <mark>{ui.now}</mark>}
+                </h3>
+                <p className="small">{period}</p>
+              </div>
+              <p>{note}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section wrap">
+        <h2>{ui.smallFacts}</h2>
+        <dl className="rows">
+          <div>
+            <dt>{ui.reachFor}</dt>
+            <dd>{tools.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>{ui.alsoUsed}</dt>
+            <dd>{alsoUsed.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>{ui.monitoring}</dt>
+            <dd>{monitoring.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>{ui.studied}</dt>
+            <dd>{education}</dd>
+          </div>
+          <div>
+            <dt>{ui.afterWork}</dt>
+            <dd>{profile.offDuty}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="section wrap" id="certificates">
+        <h2>{ui.certificates}</h2>
+        <ul className="rows rows--wide">
+          {certifications.map(({ title, publisher, url, image }) => (
+            <li key={title}>
+              <h3>
+                <ExternalLink className="cover-link" href={url ?? image.src}>
+                  {title}
+                </ExternalLink>
+              </h3>
+              <p>{publisher}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

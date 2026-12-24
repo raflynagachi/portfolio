@@ -5,6 +5,9 @@
   "outputDirectory": "build",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/certification", "destination": "/about#certificates", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -23,6 +23,8 @@ npm run dev
 
 ## Edit the content
 
-All text lives in `src/content/`: `profile.js`, `experience.js`, `skills.js`, `projects.js` and `certifications.js`.
+All text lives in `src/content/`: `profile.js`, `experience.js`, `skills.js`, `projects.js`, `certifications.js` and `ui.js` (headings and labels).
+
+To write a blog post, copy `src/content/posts/example-post.md` and remove `draft: true` when it is ready. Drafts only show in the dev server.
 
 To add a project, put its screenshot in `src/content/images/projects/` and add an entry to `projects.js`. Certificates work the same way. Images are resized and converted to WebP during the build.

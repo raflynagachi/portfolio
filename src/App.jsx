@@ -1,38 +1,20 @@
-import { useEffect } from "react";
-import { Route, Routes, useLocation, useNavigationType } from "react-router";
+import { createElement } from "react";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
-import NotFound from "./pages/NotFound.jsx";
-import { routeFor, routes } from "./routes.js";
+import { ui } from "./content/ui.js";
+import { routeFor } from "./routes.js";
 
-export default function App() {
-  const { pathname, hash } = useLocation();
-  const navigationType = useNavigationType();
-
-  useEffect(() => {
-    document.title = routeFor(pathname).title;
-  }, [pathname]);
-
-  useEffect(() => {
-    if (navigationType === "POP") return; // first load, back and forward: the browser places the page
-    const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
-  }, [pathname, hash, navigationType]);
-
+/** One whole page. It only ever runs at build time and in the dev server, never in the browser. */
+export default function App({ url }) {
+  const page = routeFor(url);
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {ui.skip}
       </a>
-      <Header />
+      <Header page={page} />
       <main id="main" tabIndex={-1}>
-        <Routes>
-          {routes.map(({ path, Page }) => (
-            <Route key={path} path={path} element={<Page />} />
-          ))}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        {createElement(page.Page, { post: page.post })}
       </main>
       <Footer />
     </>

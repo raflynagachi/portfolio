@@ -2,10 +2,6 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
-@import "./header.css";
-@import "./footer.css";
-@import "./button.css";
-@import "./portrait.css";
-@import "./seat-lock.css";
-@import "./card.css";
-@import "./entries.css";
+@import "./pieces.css";
+@import "./dragon.css";
+@import "./post.css";

@@ -1,34 +1,43 @@
 # Portfolio
 
-Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS, prerendered to static HTML and hosted on Vercel.
+Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS, hosted on Vercel. React only runs at build time: visitors get static HTML and CSS.
 
 ## Commands
 
-- `npm run dev`: dev server (no prerendering)
+- `npm run dev`: dev server; renders pages the same way the build does
 - `npm run build`: client build, SSR build, then prerender into `build/`
-- `npm run preview`: serve `build/`; check hydration and performance here, not in dev
+- `npm run preview`: serve `build/`; check performance here, not in dev
 - `npm test`, `npm run lint`: run both, plus the build, before calling a change done
 
 ## Where things live
 
 - `src/content/`: every fact about Rafly (profile, experience, skills, projects, certifications). Pages only lay it out. Array order is display order.
+- `src/content/ui.js`: headings and labels.
+- `src/content/posts/*.md`: blog posts. `draft: true` shows a post in the dev server only; the Blog link appears in the build with the first finished post.
+- `src/dragon.js`: the game on the home page. It is shipped to browsers as written, so it must not import anything.
 - `src/content/images.js`: `imageFor("projects/name")` finds a picture and returns its resized WebP variants. It throws if the file is missing.
-- `src/routes.js`: the single route table. The router, navigation, `<head>` tags and prerenderer all read it.
+- `src/routes.js`: the single page table. The navigation, `<head>` tags, sitemap and prerenderer all read it.
 - `src/pages/`: one file per route. `src/components/`: shared pieces. `src/styles/`: design tokens and CSS.
-- `src/entry-server.jsx` + `scripts/prerender.mjs`: turn the route table into HTML files.
+- `src/entry-server.jsx` + `scripts/prerender.mjs`: turn the page table into HTML files, `sitemap.xml` and `llms.txt`, and add the schema.org data.
 - `src/site.test.jsx`: tests through whole pages, not single components.
 
 ## Common changes
 
 - **Add a project or certificate**: put the original PNG or JPG in `src/content/images/projects/` or `images/certifications/`, then add an entry to the matching content file. Don't resize or convert it by hand.
+- **Add a blog post**: copy `posts/example-post.md`; `title`, `description` and `date` are required, `tags` (comma separated) and `tldr` are optional, and the reading time is counted for you. Pictures go in `public/blog/`, inside a `<figure>` with a `<figcaption>`; diagrams keep their Mermaid and Excalidraw sources in `posts/diagrams/`.
 - **Add a page**: create it in `src/pages/` and add one entry to `src/routes.js`.
 - **Update work history**: edit `src/content/experience.js`.
 
 ## Rules
 
+- Keep copy short and plain, like a note. This is not a CV: no job bullets or metrics, and dates only in the work history.
+- On the pages he is "Naga"; the navigation bar and page titles say "Rafly Nagachi". Lead with backend and Go.
+- The site is in English only. Keep Naga modest: no showing off.
+- Colours live in `tokens.css` as `light-dark(light, dark)`; check both themes.
+- The look is minimal and flat: one column, one typeface, flat pastel blocks. No shadows, gradients or illustration.
 - Don't write facts about Rafly in JSX, and don't invent any (metrics, clients, quotes).
-- Rendering must work in Node: no `window`, `document`, current date or random values during render. Use effects.
+- Rendering must work in Node: no `window`, `document`, current date or random values. There is no hydration, so effects and event handlers never run; the scripts for the theme button and the share menu are in `index.html` and the game's is `src/dragon.js`.
 - Show pictures from `src/content/` with `Picture`, which reserves their space and sets `srcset`.
-- Keep the URLs `/`, `/about`, `/project` and `/certification`; they are already public.
+- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page.
 - Don't publish a phone number or email address on the site unless Rafly asks.
-- Think twice before adding a runtime dependency; the site ships only React, the router and self-hosted fonts.
+- Think twice before adding a runtime dependency; React is the only one, and the site ships no framework code.

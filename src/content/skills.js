@@ -1,11 +1,8 @@
-export const skillGroups = [
-  { name: "Languages", skills: ["Go", "Python", "SQL", "JavaScript"] },
-  {
-    name: "Backend",
-    skills: ["REST API", "gRPC", "Microservices", "High-concurrency design", "Distributed locking", "TDD"],
-  },
-  { name: "Databases", skills: ["PostgreSQL", "MySQL", "Redis", "BigQuery"] },
-  { name: "Messaging", skills: ["Kafka", "NSQ"] },
-  { name: "Infrastructure", skills: ["Docker", "GitHub Actions", "Jenkins", "AWS", "S3"] },
-  { name: "Observability", skills: ["New Relic", "OpenTelemetry", "Swagger"] },
-];
+// The ones Naga leads with.
+export const tools = ["Go", "PostgreSQL", "Redis", "Kafka", "gRPC", "Docker", "React"];
+
+// Also used at work.
+export const alsoUsed = ["Python", "MySQL", "Elasticsearch", "BigQuery", "NSQ", "AWS", "GitHub Actions", "Jenkins"];
+
+// For seeing what a running system is doing.
+export const monitoring = ["New Relic", "Grafana", "Loki", "OpenTelemetry"];

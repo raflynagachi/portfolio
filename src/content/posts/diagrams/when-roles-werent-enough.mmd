@@ -1,0 +1,17 @@
+erDiagram
+  user_roles ||..o{ user_permissions : "copied, is_direct = false"
+  role_permissions ||..o{ user_permissions : "copied, is_direct = false"
+  user_roles {
+    int user_id
+    int role_id
+  }
+  role_permissions {
+    int role_id
+    int permission_id
+  }
+  user_permissions {
+    int user_id
+    int permission_id
+    bool is_direct "true: set by an admin"
+    bool is_granted "false: blocked"
+  }

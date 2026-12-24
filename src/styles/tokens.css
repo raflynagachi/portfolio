@@ -1,27 +1,29 @@
 :root {
-  /* White paper and biro blue. The only other colours come from the portrait and the screenshots. */
-  --ground: #fff;
-  --tint: #f4f4f4;
-  --ink: #111;
-  --muted: #5e5e5e;
-  --line: #dcdcdc;
-  --blue: #1a4be0;
-  --blue-deep: #1238ad;
+  /* White or near-black, one ink, and flat pastels. No shadows or gradients. */
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #17191d);
+  --ink: light-dark(#20242b, #eceef1);
+  --muted: light-dark(#626873, #a3a9b4);
+  --line: light-dark(#e9ebee, #2c3037);
+  --blue: light-dark(#dfecfb, #26384d);
+  --blue-strong: light-dark(#b9d6f6, #4b7099);
+  --green: light-dark(#dcf0df, #26402c);
+  --yellow: light-dark(#fcf1c9, #463d20);
+  --pink: light-dark(#fbe1e6, #4a2c34);
+  /* The portrait's dark hair needs a light square in both themes. */
+  --portrait: light-dark(#fcf1c9, #e6d79e);
 
-  --display: "Funnel Display", "Funnel Display Fallback", sans-serif;
-  --text: "Funnel Sans", "Funnel Sans Fallback", sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text: "Geist", system-ui, sans-serif;
 
-  --size-h1: clamp(2.375rem, 1.3rem + 4vw, 4.25rem);
-  --size-h2: clamp(1.875rem, 1.45rem + 1.8vw, 3rem);
-  --size-h3: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
-  --size-lead: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
-  --size-small: 0.875rem;
+  --gutter: 20px;
+  --section: clamp(56px, 9vw, 80px);
+  --radius: 12px;
+}
 
-  --gutter: clamp(16px, 6vw, 80px);
-  --section: clamp(72px, 9vw, 128px);
-  --header: 72px;
-  --radius: 8px;
-  --radius-large: 16px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
