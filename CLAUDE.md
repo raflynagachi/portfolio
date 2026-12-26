@@ -15,6 +15,7 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - `src/content/ui.js`: headings and labels.
 - `src/content/posts/*.md`: blog posts. `draft: true` shows a post in the dev server only; the Blog link appears in the build with the first finished post.
 - `src/dragon.js`: the game on the home page. It is shipped to browsers as written, so it must not import anything.
+- `src/analytics.js`: loads Vercel Web Analytics; bundled by Vite from `index.html`. In dev it only logs to the console.
 - `src/content/images.js`: `imageFor("projects/name")` finds a picture and returns its resized WebP variants. It throws if the file is missing.
 - `src/routes.js`: the single page table. The navigation, `<head>` tags, sitemap and prerenderer all read it.
 - `src/pages/`: one file per route. `src/components/`: shared pieces. `src/styles/`: design tokens and CSS.
@@ -40,4 +41,4 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - Show pictures from `src/content/` with `Picture`, which reserves their space and sets `srcset`.
 - Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page.
 - Don't publish a phone number or email address on the site unless Rafly asks.
-- Think twice before adding a runtime dependency; React is the only one, and the site ships no framework code.
+- Think twice before adding a runtime dependency; React and `@vercel/analytics` are the only ones, and the site ships no framework code.
