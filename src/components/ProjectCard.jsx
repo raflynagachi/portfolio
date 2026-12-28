@@ -3,11 +3,11 @@ import Picture from "./Picture.jsx";
 import ProjectLinks from "./ProjectLinks.jsx";
 
 export default function ProjectCard({ project }) {
-  const { title, description, stack, image } = project;
+  const { title, description, stack, image, imageAlt } = project;
   return (
     <article className="card">
       <div className="card__frame">
-        <Picture image={image} alt={`${ui.screenshotOf} ${title}`} sizes="(min-width: 600px) 300px, 80vw" />
+        <Picture image={image} alt={imageAlt ?? `${ui.screenshotOf} ${title}`} sizes="(min-width: 600px) 300px, 80vw" />
       </div>
       <h2>{title}</h2>
       <p>{description}</p>

@@ -2,12 +2,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import App from "./App.jsx";
 import { certifications } from "./content/certifications.js";
 import { education, experience } from "./content/experience.js";
+import { posts } from "./content/posts.js";
 import { profile, socials } from "./content/profile.js";
 import { projects } from "./content/projects.js";
 import { alsoUsed, monitoring, tools } from "./content/skills.js";
+import { ui } from "./content/ui.js";
 import { routeFor, routes } from "./routes.js";
 
 const absolute = (path) => new URL(path, profile.siteUrl).href;
+
+const feedTitle = `${ui.blog} | ${profile.shortName}`;
 
 const siteId = absolute("/#site");
 const personId = absolute("/#naga");
@@ -96,6 +100,9 @@ function Head({ path, title, description, post }) {
       ) : (
         <meta name="robots" content="noindex" />
       )}
+      {posts.length > 0 && (
+        <link rel="alternate" type="application/rss+xml" title={feedTitle} href={absolute("/feed.xml")} />
+      )}
       <meta property="og:type" content={post ? "article" : "website"} />
       <meta property="og:site_name" content={profile.shortName} />
       <meta property="og:title" content={title} />
@@ -140,6 +147,44 @@ export function renderSitemap() {
   ].join("\n");
 }
 
+const escapeXml = (text) =>
+  text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
+
+/** The blog as an RSS feed, with whole posts. Feed readers need full addresses, so "/..." links get the site's. */
+export function renderFeed() {
+  const items = posts.map(({ slug, title, description, date, tags, html }) => {
+    const url = absolute(`/blog/${slug}`);
+    const content = html.replace(/ (src|href)="([/#][^"]*)"/g, (_, name, link) => {
+      return ` ${name}="${new URL(link, url).href}"`;
+    });
+    return [
+      "<item>",
+      `<title>${escapeXml(title)}</title>`,
+      `<link>${url}</link>`,
+      `<guid>${url}</guid>`,
+      `<pubDate>${new Date(date).toUTCString()}</pubDate>`,
+      ...tags.map((tag) => `<category>${escapeXml(tag)}</category>`),
+      `<description>${escapeXml(description)}</description>`,
+      `<content:encoded>${escapeXml(content)}</content:encoded>`,
+      "</item>",
+    ].join("\n");
+  });
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
+    "<channel>",
+    `<title>${escapeXml(feedTitle)}</title>`,
+    `<link>${absolute("/blog")}</link>`,
+    `<description>${escapeXml(ui.blogLead)}</description>`,
+    "<language>en</language>",
+    `<atom:link href="${absolute("/feed.xml")}" rel="self" type="application/rss+xml"/>`,
+    ...items,
+    "</channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
 /** The whole site as one plain-text page, for AI assistants (see llmstxt.org). */
 export function renderLlmsTxt() {
   return [
@@ -160,8 +205,8 @@ export function renderLlmsTxt() {
     "## Projects",
     projects
       .map(
-        ({ title, repo, description, stack }) =>
-          `- [${title}](${repo}): ${description} Built with ${stack.join(", ")}.`,
+        ({ title, repo, description, stack, status }) =>
+          `- ${repo ? `[${title}](${repo})` : title}: ${description} Built with ${stack.join(", ")}.${status ? ` ${status}` : ""}`,
       )
       .join("\n"),
     "## Certificates",

@@ -1,7 +1,8 @@
 import { imageFor } from "./images.js";
 
 // Shown in this order. `image` is a file name in ./images/projects, without its extension.
-// `repo` is the GitHub page; `preview` is optional, a version people can open and use.
+// `imageAlt` describes a picture that is not a screenshot.
+// `repo` is the GitHub page; a project without a public one has a `status` instead. `preview` is optional, a version people can open and use.
 // `onHome` puts a project on the home page too.
 export const projects = [
   {
@@ -19,6 +20,14 @@ export const projects = [
     repo: "https://github.com/raflynagachi/crowdfunding-web",
     image: "go-fund",
     onHome: true,
+  },
+  {
+    title: "AKAR",
+    description: "A private family tree for Muslim families in Indonesia. It works offline, and helps work out who inherits.",
+    stack: ["Kotlin", "Android"],
+    status: "Still testing it, not out yet.",
+    image: "akar",
+    imageAlt: "The AKAR logo, a tree with three leaves",
   },
   {
     title: "Smart Parking",
