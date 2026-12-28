@@ -7,7 +7,7 @@ import { imageFor } from "./content/images.js";
 import { posts, readPost } from "./content/posts.js";
 import { projects } from "./content/projects.js";
 import { start, step } from "./dragon.js";
-import { files, renderDocument, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
+import { files, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
 
 afterEach(cleanup);
@@ -37,10 +37,15 @@ test("the navigation marks where you are", () => {
   expect(document.querySelector("nav [aria-current]").getAttribute("href")).toBe("/blog");
 });
 
-test("the project page links to every repo and preview", () => {
+test("the project page links to every repo and preview, or says how far a project is", () => {
   visit("/project");
-  const urls = projects.flatMap(({ repo, preview }) => (preview ? [repo, preview] : [repo]));
+  const urls = projects.flatMap(({ repo, preview }) => [repo, preview].filter(Boolean));
   expect(hrefs()).toEqual(expect.arrayContaining(urls));
+  for (const { title, repo, preview, status } of projects) {
+    if (repo || preview) continue;
+    expect(status, title).toBeTruthy();
+    expect(document.body.textContent).toContain(status);
+  }
 });
 
 test("the about page shows every certificate", () => {
@@ -97,6 +102,22 @@ test("the blog lists every post, and each post opens", () => {
     expect(hrefs()).toContain(`/blog/${slug}`);
     expect(renderDocument(template, `/blog/${slug}`)).toContain('"BlogPosting"');
   }
+});
+
+test("the RSS feed holds every whole post, with full addresses, and pages point to it", () => {
+  const feed = new DOMParser().parseFromString(renderFeed(), "text/xml");
+  expect(feed.querySelector("parsererror")).toBeNull();
+  const items = [...feed.querySelectorAll("item")];
+  expect(items.map((item) => item.querySelector("title").textContent)).toEqual(posts.map(({ title }) => title));
+  for (const item of items) {
+    expect(item.querySelector("pubDate").textContent).toMatch(/^\w{3}, \d{2} \w{3} \d{4} 00:00:00 GMT$/);
+    const content = item.getElementsByTagName("content:encoded")[0].textContent;
+    expect(content).toContain("<p>");
+    expect(content).not.toMatch(/ (src|href)="[/#]/);
+  }
+  expect(renderDocument(template, "/")).toMatch(/type="application\/rss\+xml"[^>]+\/feed\.xml"/);
+  visit("/blog");
+  expect(hrefs()).toContain("/feed.xml");
 });
 
 test("a post shows its tags, and works without any", () => {

@@ -31,6 +31,9 @@ export default function Blog() {
             </li>
           ))}
         </ul>
+        <a className="more" href="/feed.xml">
+          {ui.feed}
+        </a>
       </section>
     </>
   );

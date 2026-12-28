@@ -1,4 +1,4 @@
-// Runs after both Vite builds: writes one static HTML file per page, the sitemap and llms.txt into build/.
+// Runs after both Vite builds: writes one static HTML file per page, the sitemap, the RSS feed and llms.txt into build/.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 const outDir = path.resolve("build");
 const serverDir = path.resolve("node_modules/.prerender");
 
-const { files, renderDocument, renderLlmsTxt, renderSitemap } = await import(
+const { files, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } = await import(
   pathToFileURL(path.join(serverDir, "entry-server.js")).href
 );
 const template = await readFile(path.join(outDir, "index.html"), "utf8");
@@ -18,6 +18,7 @@ for (const { url, file } of files) {
   console.log(`prerendered ${url} -> build/${file}`);
 }
 await writeFile(path.join(outDir, "sitemap.xml"), renderSitemap());
+await writeFile(path.join(outDir, "feed.xml"), renderFeed());
 await writeFile(path.join(outDir, "llms.txt"), renderLlmsTxt());
 
 // Only the pages use the pictures, so the server build is the one that produces them.

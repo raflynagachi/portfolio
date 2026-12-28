@@ -22,8 +22,9 @@ const PreviewIcon = () => (
   </svg>
 );
 
-/** Where a project can be opened: a live preview, the code on GitHub, or both. */
-export default function ProjectLinks({ project: { title, repo, preview } }) {
+/** Where a project can be opened: a live preview, the code on GitHub, or both. Until then, its status. */
+export default function ProjectLinks({ project: { title, repo, preview, status } }) {
+  if (!repo && !preview) return <p className="muted small">{status}</p>;
   return (
     <p className="links">
       {preview && (
@@ -33,10 +34,12 @@ export default function ProjectLinks({ project: { title, repo, preview } }) {
           <span className="visually-hidden">: {title}</span>
         </ExternalLink>
       )}
-      <ExternalLink href={repo}>
-        <GitHubIcon />
-        GitHub<span className="visually-hidden">: {title}</span>
-      </ExternalLink>
+      {repo && (
+        <ExternalLink href={repo}>
+          <GitHubIcon />
+          GitHub<span className="visually-hidden">: {title}</span>
+        </ExternalLink>
+      )}
     </p>
   );
 }
