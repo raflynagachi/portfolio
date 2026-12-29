@@ -21,12 +21,6 @@ export default function Home() {
       </section>
 
       <section className="section wrap">
-        <h2>{ui.dragon.title}</h2>
-        <p className="muted">{ui.dragon.lead}</p>
-        <DragonGame />
-      </section>
-
-      <section className="section wrap">
         <h2>{ui.thingsIMade}</h2>
         <ProjectRows projects={projects.filter(({ onHome }) => onHome)} />
         <a className="more" href="/project">
@@ -54,6 +48,12 @@ export default function Home() {
           </a>
         </section>
       )}
+
+      <section className="section wrap">
+        <h2>{ui.dragon.title}</h2>
+        <p className="muted">{ui.dragon.lead}</p>
+        <DragonGame />
+      </section>
     </>
   );
 }
