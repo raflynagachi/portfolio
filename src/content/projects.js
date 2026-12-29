@@ -23,11 +23,11 @@ export const projects = [
   },
   {
     title: "AKAR",
-    description: "A private family tree for Muslim families in Indonesia. It works offline, and helps work out who inherits.",
+    description: "An Android app for keeping your family tree. It tells each person's story, and works out who inherits under Islamic law. It all stays on your phone, unless you share it with a relative.",
     stack: ["Kotlin", "Android"],
-    status: "Still testing it, not out yet.",
+    status: "Still testing it, not out yet. The code is private.",
     image: "akar",
-    imageAlt: "The AKAR logo, a tree with three leaves",
+    imageAlt: "Three AKAR screens: a family tree, a person's life story, and how an inheritance is shared",
   },
   {
     title: "Smart Parking",
