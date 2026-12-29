@@ -82,8 +82,8 @@ test("every page prerenders to its own file with its own head", () => {
 
 test("the sitemap and llms.txt list every page", () => {
   for (const { path } of routes) {
-    expect(renderSitemap()).toContain(`vercel.app${path}</loc>`);
-    expect(renderLlmsTxt()).toContain(`vercel.app${path})`);
+    expect(renderSitemap()).toContain(`https://raflynagachi.id${path}</loc>`);
+    expect(renderLlmsTxt()).toContain(`https://raflynagachi.id${path})`);
   }
   expect(renderLlmsTxt()).not.toMatch(/undefined|\[object/);
 });

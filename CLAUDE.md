@@ -40,6 +40,6 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - Don't write facts about Rafly in JSX, and don't invent any (metrics, clients, quotes).
 - Rendering must work in Node: no `window`, `document`, current date or random values. There is no hydration, so effects and event handlers never run; the scripts for the theme button and the share menu are in `index.html` and the game's is `src/dragon.js`.
 - Show pictures from `src/content/` with `Picture`, which reserves their space and sets `srcset`.
-- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page.
+- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page. The site's address is `raflynagachi.id`; `vercel.json` sends the old `raflynagachi.vercel.app` there, except the Google verification file.
 - Don't publish a phone number or email address on the site unless Rafly asks.
 - Think twice before adding a runtime dependency; React and `@vercel/analytics` are the only ones, and the site ships no framework code.

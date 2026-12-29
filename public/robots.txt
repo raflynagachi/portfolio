@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://raflynagachi.vercel.app/sitemap.xml
+Sitemap: https://raflynagachi.id/sitemap.xml
