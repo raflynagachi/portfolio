@@ -37,12 +37,13 @@ test("the navigation marks where you are", () => {
   expect(document.querySelector("nav [aria-current]").getAttribute("href")).toBe("/blog");
 });
 
-test("the project page links to every repo and preview, or says how far a project is", () => {
+test("the project page links to every place a project can be seen, or says how far a project is", () => {
   visit("/project");
-  const urls = projects.flatMap(({ repo, preview }) => [repo, preview].filter(Boolean));
+  const urls = projects.flatMap(({ repo, preview, link }) => [repo, preview, link?.url].filter(Boolean));
   expect(hrefs()).toEqual(expect.arrayContaining(urls));
-  for (const { title, repo, preview, status } of projects) {
-    if (repo || preview) continue;
+  for (const { title, repo, preview, link, post, status } of projects) {
+    if (post) expect(routes.map(({ path }) => path)).toContain(`/blog/${post}`);
+    if (repo || preview || link) continue;
     expect(status, title).toBeTruthy();
     expect(document.body.textContent).toContain(status);
   }
@@ -94,6 +95,12 @@ test.each(routes)("$path tells search engines who Naga is, with no dangling refe
   expect(graph.find((item) => item["@type"] === "Person").alternateName).toContain("Naga");
   const ids = graph.map((item) => item["@id"]);
   for (const [, id] of json.matchAll(/\{"@id":"([^"]+)"\}/g)) expect(ids).toContain(id);
+});
+
+test("the home page shows the latest two finished posts", () => {
+  visit("/");
+  const latest = posts.filter(({ draft }) => !draft).slice(0, 2).map(({ slug }) => `/blog/${slug}`);
+  expect(hrefs().filter((href) => latest.includes(href))).toEqual(expect.arrayContaining(latest));
 });
 
 test("the blog lists every post, and each post opens", () => {

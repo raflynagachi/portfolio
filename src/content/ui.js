@@ -42,7 +42,9 @@ export const ui = {
 
   thingsIMade: "Things I made",
   allProjects: "See all projects",
-  projectsLead: "Go backends first. Then a family tree, a cardboard car park, a game and some secrets.",
+  howIMadeIt: "How I made it",
+  thingsIWrote: "Things I wrote",
+  projectsLead: "Go backends first. Then a family tree, an explainer channel, a cardboard car park, a game and some secrets.",
   aboutMe: "About me",
   whereIveBeen: "Where I've been",
   now: "now",

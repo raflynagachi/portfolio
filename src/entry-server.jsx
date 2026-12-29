@@ -34,14 +34,15 @@ const person = {
 
 const projectList = () => ({
   "@type": "ItemList",
-  itemListElement: projects.map(({ title, description, repo, stack }, index) => ({
+  itemListElement: projects.map(({ title, description, repo, link, stack }, index) => ({
     "@type": "ListItem",
     position: index + 1,
     item: {
-      "@type": "SoftwareSourceCode",
+      "@type": link ? "CreativeWork" : "SoftwareSourceCode",
       name: title,
       description: description,
       codeRepository: repo,
+      url: link?.url,
       keywords: stack.join(", "),
     },
   })),
@@ -205,8 +206,8 @@ export function renderLlmsTxt() {
     "## Projects",
     projects
       .map(
-        ({ title, repo, description, stack, status }) =>
-          `- ${repo ? `[${title}](${repo})` : title}: ${description} Built with ${stack.join(", ")}.${status ? ` ${status}` : ""}`,
+        ({ title, repo, link, description, stack, status }) =>
+          `- ${repo || link ? `[${title}](${repo ?? link.url})` : title}: ${description} Built with ${stack.join(", ")}.${status ? ` ${status}` : ""}`,
       )
       .join("\n"),
     "## Certificates",
