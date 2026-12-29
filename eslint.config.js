@@ -4,7 +4,7 @@ import hooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default [
-  { ignores: ["build", "Server", "node_modules"] },
+  { ignores: ["build", "Server", "node_modules", ".claude"] },
   js.configs.recommended,
   hooks.configs.flat.recommended,
   {

@@ -20,6 +20,19 @@
   touch-action: none;
 }
 
+/* One small nudge when it bites itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-over .dragon__board {
+    animation: dragon-nudge 0.3s ease-out;
+  }
+}
+
+@keyframes dragon-nudge {
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
+
 .dragon__foot {
   display: flex;
   align-items: center;

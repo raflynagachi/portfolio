@@ -6,7 +6,7 @@ import { experience } from "./content/experience.js";
 import { imageFor } from "./content/images.js";
 import { posts, readPost } from "./content/posts.js";
 import { projects } from "./content/projects.js";
-import { start, step } from "./dragon.js";
+import { queue, start, step } from "./dragon.js";
 import { files, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
 
@@ -166,4 +166,13 @@ test("the dragon grows when it eats, wraps at the edge, never turns back and sto
   expect(state.body[0]).toEqual([0, 4]);
   state = step(step(step(state, "down"), "left"), "up");
   expect(state.over).toBe(true);
+});
+
+test("a repeated or backwards key does not use up one of the dragon's two queued turns", () => {
+  let turns = queue([], "right", "right");
+  turns = queue(turns, "right", "left");
+  expect(turns).toEqual([]);
+  turns = queue(queue(queue(turns, "right", "down"), "right", "down"), "right", "left");
+  expect(turns).toEqual(["down", "left"]);
+  expect(queue(turns, "right", "up")).toEqual(["down", "left"]);
 });
