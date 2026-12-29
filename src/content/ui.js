@@ -42,7 +42,9 @@ export const ui = {
 
   thingsIMade: "Things I made",
   allProjects: "See all projects",
-  projectsLead: "Go backends first. Then a family tree, a cardboard car park, a game and some secrets.",
+  howIMadeIt: "How I made it",
+  thingsIWrote: "Things I wrote",
+  projectsLead: "Go backends first. Then an explainer channel, a family tree, a cardboard car park, a game and some secrets.",
   aboutMe: "About me",
   whereIveBeen: "Where I've been",
   now: "now",
@@ -53,6 +55,6 @@ export const ui = {
   studied: "I studied",
   afterWork: "After work",
   notFound: "Page not found",
-  nothingHere: "There's nothing here.",
+  nothingHere: "The link may be old or mistyped.",
   goHome: "Go home",
 };

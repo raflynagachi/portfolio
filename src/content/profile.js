@@ -8,7 +8,7 @@ export const profile = {
   employer: "iQuartz",
   school: "Institut Teknologi Sumatera",
   city: "Jakarta",
-  siteUrl: "https://raflynagachi.vercel.app",
+  siteUrl: "https://raflynagachi.id",
   // For search results and link previews.
   summary: "Naga (Rafly Rigan Nagachi) is a backend engineer in Jakarta who builds with Go.",
   intro: "I'm a backend engineer in Jakarta. Mostly Go.",

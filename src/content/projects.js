@@ -3,6 +3,7 @@ import { imageFor } from "./images.js";
 // Shown in this order. `image` is a file name in ./images/projects, without its extension.
 // `imageAlt` describes a picture that is not a screenshot.
 // `repo` is the GitHub page; a project without a public one has a `status` instead. `preview` is optional, a version people can open and use.
+// `link` is any other place to see it, with its own label. `post` is the file name of a blog post about it.
 // `onHome` puts a project on the home page too.
 export const projects = [
   {
@@ -22,12 +23,22 @@ export const projects = [
     onHome: true,
   },
   {
+    title: "akasaipintor",
+    description: "An explainer channel in Indonesian. AI agents help me write and animate it.",
+    stack: ["three.js", "Claude"],
+    link: { label: "TikTok", url: "https://www.tiktok.com/@akasaipintor" },
+    post: "ai-explainer-videos",
+    image: "akasaipintor",
+    imageAlt: "Three frames from an akasaipintor video about the N250, a plane built in Bandung",
+    onHome: true,
+  },
+  {
     title: "AKAR",
-    description: "A private family tree for Muslim families in Indonesia. It works offline, and helps work out who inherits.",
+    description: "An Android app for keeping your family tree. It tells each person's story, and works out who inherits under Islamic law. It all stays on your phone, unless you share it with a relative.",
     stack: ["Kotlin", "Android"],
-    status: "Still testing it, not out yet.",
+    status: "Still testing it, not out yet. The code is private.",
     image: "akar",
-    imageAlt: "The AKAR logo, a tree with three leaves",
+    imageAlt: "Three AKAR screens: a family tree, a person's life story, and how an inheritance is shared",
   },
   {
     title: "Smart Parking",
@@ -35,7 +46,6 @@ export const projects = [
     stack: ["Arduino"],
     repo: "https://github.com/raflynagachi/Smart-Parking-System",
     image: "parking-system",
-    onHome: true,
   },
   {
     title: "Am I Alone at the End of the World?",

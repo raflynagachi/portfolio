@@ -6,8 +6,8 @@ import { experience } from "./content/experience.js";
 import { imageFor } from "./content/images.js";
 import { posts, readPost } from "./content/posts.js";
 import { projects } from "./content/projects.js";
-import { start, step } from "./dragon.js";
-import { files, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
+import { queue, start, step } from "./dragon.js";
+import { files, postImages, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
 
 afterEach(cleanup);
@@ -37,12 +37,13 @@ test("the navigation marks where you are", () => {
   expect(document.querySelector("nav [aria-current]").getAttribute("href")).toBe("/blog");
 });
 
-test("the project page links to every repo and preview, or says how far a project is", () => {
+test("the project page links to every place a project can be seen, or says how far a project is", () => {
   visit("/project");
-  const urls = projects.flatMap(({ repo, preview }) => [repo, preview].filter(Boolean));
+  const urls = projects.flatMap(({ repo, preview, link }) => [repo, preview, link?.url].filter(Boolean));
   expect(hrefs()).toEqual(expect.arrayContaining(urls));
-  for (const { title, repo, preview, status } of projects) {
-    if (repo || preview) continue;
+  for (const { title, repo, preview, link, post, status } of projects) {
+    if (post) expect(routes.map(({ path }) => path)).toContain(`/blog/${post}`);
+    if (repo || preview || link) continue;
     expect(status, title).toBeTruthy();
     expect(document.body.textContent).toContain(status);
   }
@@ -81,8 +82,8 @@ test("every page prerenders to its own file with its own head", () => {
 
 test("the sitemap and llms.txt list every page", () => {
   for (const { path } of routes) {
-    expect(renderSitemap()).toContain(`vercel.app${path}</loc>`);
-    expect(renderLlmsTxt()).toContain(`vercel.app${path})`);
+    expect(renderSitemap()).toContain(`https://raflynagachi.id${path}</loc>`);
+    expect(renderLlmsTxt()).toContain(`https://raflynagachi.id${path})`);
   }
   expect(renderLlmsTxt()).not.toMatch(/undefined|\[object/);
 });
@@ -94,6 +95,19 @@ test.each(routes)("$path tells search engines who Naga is, with no dangling refe
   expect(graph.find((item) => item["@type"] === "Person").alternateName).toContain("Naga");
   const ids = graph.map((item) => item["@id"]);
   for (const [, id] of json.matchAll(/\{"@id":"([^"]+)"\}/g)) expect(ids).toContain(id);
+});
+
+test("the home page shows the latest two finished posts", () => {
+  visit("/");
+  const latest = posts.filter(({ draft }) => !draft).slice(0, 2).map(({ slug }) => `/blog/${slug}`);
+  expect(hrefs().filter((href) => latest.includes(href))).toEqual(expect.arrayContaining(latest));
+});
+
+test("each post has its own picture for sharing, and other pages use the site's", () => {
+  const imageOf = (path) => renderDocument(template, path).match(/property="og:image" content="([^"]+)"/)[1];
+  for (const { slug } of posts) expect(imageOf(`/blog/${slug}`)).toMatch(new RegExp(`/blog/${slug}\\.png$`));
+  expect(postImages.map(({ file }) => file)).toEqual(posts.map(({ slug }) => `blog/${slug}.png`));
+  expect(imageOf("/")).toMatch(/\/website\.png$/);
 });
 
 test("the blog lists every post, and each post opens", () => {
@@ -140,6 +154,11 @@ test("a post shows its reading time and, when it has one, a TL;DR", () => {
   expect(document.querySelector("header.intro").textContent).toContain(`${minutes} min read`);
 });
 
+test("pictures in a post load when they are needed", () => {
+  const { html } = readPost("---\ntitle: a\ndescription: b\ndate: 2027-01-31\n---\n![x](/x.jpg)", "a.md");
+  expect(html).toContain('<img loading="lazy"');
+});
+
 test("a post can be shared", () => {
   const { slug, title } = posts[0];
   visit(`/blog/${slug}`);
@@ -166,4 +185,13 @@ test("the dragon grows when it eats, wraps at the edge, never turns back and sto
   expect(state.body[0]).toEqual([0, 4]);
   state = step(step(step(state, "down"), "left"), "up");
   expect(state.over).toBe(true);
+});
+
+test("a repeated or backwards key does not use up one of the dragon's two queued turns", () => {
+  let turns = queue([], "right", "right");
+  turns = queue(turns, "right", "left");
+  expect(turns).toEqual([]);
+  turns = queue(queue(queue(turns, "right", "down"), "right", "down"), "right", "left");
+  expect(turns).toEqual(["down", "left"]);
+  expect(queue(turns, "right", "up")).toEqual(["down", "left"]);
 });

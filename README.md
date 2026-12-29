@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal site of Rafly Rigan Nagachi: <https://raflynagachi.vercel.app>
+Personal site of Rafly Rigan Nagachi: <https://raflynagachi.id>
 
 Built with React and Vite. Every page is prerendered to static HTML.
 

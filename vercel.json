@@ -6,6 +6,12 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/((?!google9ae5d5a9c834b73e).*)",
+      "has": [{ "type": "host", "value": "raflynagachi.vercel.app" }],
+      "destination": "https://raflynagachi.id/$1",
+      "permanent": true
+    },
     { "source": "/certification", "destination": "/about#certificates", "permanent": true }
   ],
   "headers": [

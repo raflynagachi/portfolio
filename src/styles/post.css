@@ -1,9 +1,14 @@
 /* A blog post, as Markdown produces it. */
 .post {
   padding-top: 40px;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
+}
+
+/* About 70 characters a line; pictures, code and tables keep the full column. */
+.post > :is(p, ul, ol, blockquote) {
+  max-width: 36rem;
 }
 
 .post > * + * {

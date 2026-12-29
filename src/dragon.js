@@ -30,11 +30,18 @@ export const start = () => ({
   over: false,
 });
 
+const opposite = (a, b) => TURNS[a][0] === -TURNS[b][0] && TURNS[a][1] === -TURNS[b][1];
+
+/** Keeps up to two turns for the coming moves. A key that would change nothing takes no place. */
+export function queue(turns, heading, turn) {
+  const last = turns.at(-1) ?? heading;
+  if (turns.length >= 2 || turn === last || opposite(turn, last)) return turns;
+  return [...turns, turn];
+}
+
 /** One move. Returns the next state and leaves the old one alone. */
 export function step(state, turn = state.heading, random = Math.random) {
-  const [dx, dy] = TURNS[turn];
-  const [nx, ny] = TURNS[state.heading];
-  const heading = dx === -nx && dy === -ny ? state.heading : turn; // no U-turns
+  const heading = opposite(turn, state.heading) ? state.heading : turn; // no U-turns
   const [mx, my] = TURNS[heading];
   const [x, y] = state.body[0];
   const head = [(x + mx + COLUMNS) % COLUMNS, (y + my + ROWS) % ROWS];
@@ -144,7 +151,9 @@ function painter(canvas) {
   // Whole device pixels per drawn pixel keep every square square.
   function fit() {
     const ratio = window.devicePixelRatio || 1;
-    scale = Math.max(1, Math.floor((canvas.parentElement.clientWidth * ratio) / (COLUMNS * CELL)));
+    // On a short screen, such as a phone on its side, leave room for the button below.
+    const width = Math.min(canvas.parentElement.clientWidth, ((window.innerHeight - 96) * COLUMNS) / ROWS);
+    scale = Math.max(1, Math.floor((width * ratio) / (COLUMNS * CELL)));
     canvas.width = COLUMNS * CELL * scale;
     canvas.height = ROWS * CELL * scale;
     canvas.style.width = `${canvas.width / ratio}px`;
@@ -162,6 +171,7 @@ function play(root) {
   let state = start();
   let turns = [];
   let timer = 0;
+  let diedAt = -Infinity;
   let best = 0;
   try {
     best = Number(localStorage.dragon) || 0;
@@ -174,6 +184,7 @@ function play(root) {
   function pause() {
     clearTimeout(timer);
     timer = 0;
+    turns = [];
     root.classList.remove("is-playing");
     button.textContent = state.over ? words.again : words.resume;
   }
@@ -189,6 +200,8 @@ function play(root) {
         // See above.
       }
       pause();
+      diedAt = performance.now();
+      root.classList.add("is-over");
       status.textContent = `${words.over} ${score()}`;
       return;
     }
@@ -197,24 +210,33 @@ function play(root) {
   }
 
   function run() {
-    if (state.over) {
-      state = start();
-      turns = [];
-    }
+    const resuming = !state.over && root.dataset.started;
+    if (state.over) state = start();
+    root.dataset.started = "true";
+    root.classList.remove("is-over");
     root.classList.add("is-playing");
     button.textContent = words.pause;
-    tick();
+    // A short breath after a pause, so there is time to look before it moves.
+    if (resuming) timer = setTimeout(tick, 500);
+    else tick();
   }
 
   const turn = (heading) => {
-    if (turns.length < 2) turns.push(heading);
+    turns = queue(turns, state.heading, heading);
   };
 
   button.addEventListener("click", () => (timer ? pause() : run()));
+  // A held Enter would otherwise pause and resume over and over.
+  button.addEventListener("keydown", (event) => event.repeat && event.preventDefault());
   addEventListener("keydown", (event) => {
-    if (!timer || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === "Escape") return pause();
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
     const heading = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
+    if (!timer) {
+      // Keys still being pressed as the game ends shouldn't scroll the page away.
+      if (heading && performance.now() - diedAt < 1000) event.preventDefault();
+      return;
+    }
+    if (event.key === "Escape") return pause();
     if (!heading) return;
     event.preventDefault();
     turn(heading);

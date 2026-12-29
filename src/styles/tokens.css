@@ -7,6 +7,8 @@
   --line: light-dark(#e9ebee, #2c3037);
   --blue: light-dark(#dfecfb, #26384d);
   --blue-strong: light-dark(#b9d6f6, #4b7099);
+  /* Under links; 3:1 or more against the ground, so it can be seen. */
+  --underline: light-dark(#5b90cb, #4b7099);
   --green: light-dark(#dcf0df, #26402c);
   --yellow: light-dark(#fcf1c9, #463d20);
   --pink: light-dark(#fbe1e6, #4a2c34);

@@ -1,18 +1,18 @@
 ---
 title: I made about 90 explainer videos with AI agents
-description: How I built akasaipintor with Claude and three.js, and why one video got 51k views and another got 195.
+description: How I built akasaipintor with Claude and three.js, and why one video got 65k views and another got 195.
 date: 2026-12-28
 tags: AI agents, Claude, three.js
 tldr: I built an explainer channel with seven Claude Code agents. Making videos got easy, but picking topics people care about didn't.
 ---
 
-My best video on TikTok has 51,000 views. It's a 3D race from Jakarta to Bandung: the Whoosh high-speed train against a helicopter, a bus, a cheetah and a few others. A few days later I posted one about how WiFi works, and it got 195.
+My most watched video on TikTok has 65,000 views. It's a 3D race from Jakarta to Bandung: the Whoosh high-speed train against a helicopter, a bus, a cheetah and a few others. A few days later I posted one about how WiFi works, and it got 195.
 
 I made both the same way, for [akasaipintor](https://www.tiktok.com/@akasaipintor), an Indonesian explainer channel I started in November. Claude writes the scripts and the code. I choose the direction, look at the results and reject a lot of them.
 
 <figure>
 <img src="/blog/ai-explainer-videos-covers.jpg" width="1620" height="960" alt="Covers for the N250, Whoosh and WiFi episodes">
-<figcaption>N250 (41k views), Whoosh (51k), WiFi (195)</figcaption>
+<figcaption>N250 (51k views), Whoosh (65k), WiFi (195)</figcaption>
 </figure>
 
 ## How it works
@@ -33,6 +33,8 @@ The compliance agent turned out to be more useful than I'd have guessed. For the
 ## What got views
 
 The N250 and Whoosh videos both take a machine Indonesians are proud of and question something people say about it. Is it really the first in the world? Is it really the fastest? People argued in the comments of one and shared the other. It's only two videos, so maybe I'm reading too much into it.
+
+The N250 one is my favourite. It has fewer views than the race, but it got the most comments, and more people watched it to the end.
 
 Finishing the video mattered less than I expected. Only 2.7% of viewers watched the Whoosh race to the end. My video about the Ampera Bridge got 14% and stopped at around 4,000 views.
 

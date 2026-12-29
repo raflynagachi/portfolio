@@ -20,11 +20,12 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - `src/routes.js`: the single page table. The navigation, `<head>` tags, sitemap and prerenderer all read it.
 - `src/pages/`: one file per route. `src/components/`: shared pieces. `src/styles/`: design tokens and CSS.
 - `src/entry-server.jsx` + `scripts/prerender.mjs`: turn the page table into HTML files, `sitemap.xml`, `feed.xml` (RSS, whole posts; build only, not in dev) and `llms.txt`, and add the schema.org data.
+- `scripts/post-image.mjs`: draws the picture each blog post shows when it is shared, from its title; build only, not in dev.
 - `src/site.test.jsx`: tests through whole pages, not single components.
 
 ## Common changes
 
-- **Add a project or certificate**: put the original PNG or JPG in `src/content/images/projects/` or `images/certifications/`, then add an entry to the matching content file. A project with no public repo gets a `status` instead of `repo`. Don't resize or convert it by hand.
+- **Add a project or certificate**: put the original PNG or JPG in `src/content/images/projects/` or `images/certifications/`, then add an entry to the matching content file. A project with no public repo gets a `status` instead of `repo`; `link` is any other place to see it and `post` is a blog post about it. Don't resize or convert it by hand.
 - **Add a blog post**: copy `posts/example-post.md`; `title`, `description` and `date` are required, `tags` (comma separated) and `tldr` are optional, and the reading time is counted for you. Pictures go in `public/blog/`, inside a `<figure>` with a `<figcaption>`; diagrams keep their Mermaid and Excalidraw sources in `posts/diagrams/`.
 - **Add a page**: create it in `src/pages/` and add one entry to `src/routes.js`.
 - **Update work history**: edit `src/content/experience.js`.
@@ -39,6 +40,6 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - Don't write facts about Rafly in JSX, and don't invent any (metrics, clients, quotes).
 - Rendering must work in Node: no `window`, `document`, current date or random values. There is no hydration, so effects and event handlers never run; the scripts for the theme button and the share menu are in `index.html` and the game's is `src/dragon.js`.
 - Show pictures from `src/content/` with `Picture`, which reserves their space and sets `srcset`.
-- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page.
+- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page. The site's address is `raflynagachi.id`; `vercel.json` sends the old `raflynagachi.vercel.app` there, except the Google verification file.
 - Don't publish a phone number or email address on the site unless Rafly asks.
 - Think twice before adding a runtime dependency; React and `@vercel/analytics` are the only ones, and the site ships no framework code.
