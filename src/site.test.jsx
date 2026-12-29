@@ -154,6 +154,11 @@ test("a post shows its reading time and, when it has one, a TL;DR", () => {
   expect(document.querySelector("header.intro").textContent).toContain(`${minutes} min read`);
 });
 
+test("pictures in a post load when they are needed", () => {
+  const { html } = readPost("---\ntitle: a\ndescription: b\ndate: 2027-01-31\n---\n![x](/x.jpg)", "a.md");
+  expect(html).toContain('<img loading="lazy"');
+});
+
 test("a post can be shared", () => {
   const { slug, title } = posts[0];
   visit(`/blog/${slug}`);

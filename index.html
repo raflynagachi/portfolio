@@ -16,16 +16,25 @@
       (() => {
         const root = document.documentElement;
         const device = matchMedia("(prefers-color-scheme: dark)");
+        // The browser's own bar follows the page: the first colour is light, the second dark.
+        const bars = [...document.querySelectorAll('meta[name="theme-color"]')];
+        const colours = bars.map((bar) => bar.content);
+        const paintBars = () => {
+          const { theme } = root.dataset;
+          bars.forEach((bar, index) => (bar.content = colours[theme ? Number(theme === "dark") : index]));
+        };
         const deviceTheme = () => (device.matches ? "dark" : "light");
         try {
           if (localStorage.theme) root.dataset.theme = localStorage.theme;
         } catch {}
+        paintBars();
         addEventListener("click", (event) => {
           if (!event.target.closest(".theme")) return;
           const theme = (root.dataset.theme ?? deviceTheme()) === "dark" ? "light" : "dark";
           const isDevice = theme === deviceTheme();
           if (isDevice) delete root.dataset.theme;
           else root.dataset.theme = theme;
+          paintBars();
           try {
             if (isDevice) localStorage.removeItem("theme");
             else localStorage.theme = theme;
