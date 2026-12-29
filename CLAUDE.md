@@ -20,11 +20,12 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - `src/routes.js`: the single page table. The navigation, `<head>` tags, sitemap and prerenderer all read it.
 - `src/pages/`: one file per route. `src/components/`: shared pieces. `src/styles/`: design tokens and CSS.
 - `src/entry-server.jsx` + `scripts/prerender.mjs`: turn the page table into HTML files, `sitemap.xml`, `feed.xml` (RSS, whole posts; build only, not in dev) and `llms.txt`, and add the schema.org data.
+- `scripts/post-image.mjs`: draws the picture each blog post shows when it is shared, from its title; build only, not in dev.
 - `src/site.test.jsx`: tests through whole pages, not single components.
 
 ## Common changes
 
-- **Add a project or certificate**: put the original PNG or JPG in `src/content/images/projects/` or `images/certifications/`, then add an entry to the matching content file. A project with no public repo gets a `status` instead of `repo`. Don't resize or convert it by hand.
+- **Add a project or certificate**: put the original PNG or JPG in `src/content/images/projects/` or `images/certifications/`, then add an entry to the matching content file. A project with no public repo gets a `status` instead of `repo`; `link` is any other place to see it and `post` is a blog post about it. Don't resize or convert it by hand.
 - **Add a blog post**: copy `posts/example-post.md`; `title`, `description` and `date` are required, `tags` (comma separated) and `tldr` are optional, and the reading time is counted for you. Pictures go in `public/blog/`, inside a `<figure>` with a `<figcaption>`; diagrams keep their Mermaid and Excalidraw sources in `posts/diagrams/`.
 - **Add a page**: create it in `src/pages/` and add one entry to `src/routes.js`.
 - **Update work history**: edit `src/content/experience.js`.

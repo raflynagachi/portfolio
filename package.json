@@ -22,6 +22,8 @@
     "@eslint-react/eslint-plugin": "^5.30.10",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/geist": "^6.0.1",
+    "@resvg/resvg-wasm": "^2.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "eslint": "^10.17.0",

@@ -73,6 +73,7 @@ function structuredData({ path, title, description, post }) {
         headline: post.title,
         datePublished: post.date,
         ...(post.tags.length && { keywords: post.tags }),
+        image: absolute(postImagePath(post)),
         author: { "@id": personId },
       }),
       ...(!post && (pageData[path]?.() ?? { "@type": "WebPage", about: { "@id": personId } })),
@@ -87,6 +88,8 @@ function structuredData({ path, title, description, post }) {
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
   return `<script type="application/ld+json">${json.replaceAll("<", "\\u003c")}</script>`;
 }
+
+const postImagePath = ({ slug }) => `/blog/${slug}.png`;
 
 function Head({ path, title, description, post }) {
   return (
@@ -109,10 +112,10 @@ function Head({ path, title, description, post }) {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:locale" content="en_US" />
-      <meta property="og:image" content={absolute("/website.png")} />
+      <meta property="og:image" content={absolute(post ? postImagePath(post) : "/website.png")} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={description} />
+      <meta property="og:image:alt" content={post ? post.title : description} />
       <meta name="twitter:card" content="summary_large_image" />
     </>
   );
@@ -123,6 +126,13 @@ export const files = [
   ...routes.map(({ path }) => ({ url: path, file: `${path.slice(1) || "index"}.html` })),
   { url: "/404", file: "404.html" },
 ];
+
+/** The picture to draw for each post, for when it is shared. */
+export const postImages = posts.map((post) => ({
+  file: postImagePath(post).slice(1),
+  title: post.title,
+  name: profile.shortName,
+}));
 
 /** Fills index.html with the page at `url`. */
 export function renderDocument(template, url) {

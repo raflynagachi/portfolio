@@ -7,7 +7,7 @@ import { imageFor } from "./content/images.js";
 import { posts, readPost } from "./content/posts.js";
 import { projects } from "./content/projects.js";
 import { queue, start, step } from "./dragon.js";
-import { files, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
+import { files, postImages, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
 
 afterEach(cleanup);
@@ -101,6 +101,13 @@ test("the home page shows the latest two finished posts", () => {
   visit("/");
   const latest = posts.filter(({ draft }) => !draft).slice(0, 2).map(({ slug }) => `/blog/${slug}`);
   expect(hrefs().filter((href) => latest.includes(href))).toEqual(expect.arrayContaining(latest));
+});
+
+test("each post has its own picture for sharing, and other pages use the site's", () => {
+  const imageOf = (path) => renderDocument(template, path).match(/property="og:image" content="([^"]+)"/)[1];
+  for (const { slug } of posts) expect(imageOf(`/blog/${slug}`)).toMatch(new RegExp(`/blog/${slug}\\.png$`));
+  expect(postImages.map(({ file }) => file)).toEqual(posts.map(({ slug }) => `blog/${slug}.png`));
+  expect(imageOf("/")).toMatch(/\/website\.png$/);
 });
 
 test("the blog lists every post, and each post opens", () => {
