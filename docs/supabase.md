@@ -32,4 +32,5 @@ Do this once. Until it is done, the live site hides the thumbs up.
   ```
 
 - `/api/daily` runs once a day. It deletes the scrambled addresses used against floods, and keeps the database busy enough that the free plan shouldn't pause it. If Supabase still emails that it paused, press Resume in its dashboard.
+- The Go functions run in Singapore too (`regions` in `vercel.json`), next to the database. If one moves, move the other.
 - Changing `SUPABASE_SECRET_KEY` is safe. It only resets the hourly limits.
