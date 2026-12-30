@@ -8,9 +8,12 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:db": "npx --yes supabase@3.8.0 start",
+    "dev:api": "node scripts/dev-api.mjs",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir node_modules/.prerender && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:api": "go vet ./api ./server/... && go test ./server/...",
     "lint": "eslint ."
   },
   "dependencies": {

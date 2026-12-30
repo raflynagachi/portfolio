@@ -1,9 +1,10 @@
 import { ui } from "../content/ui.js";
 import Picture from "./Picture.jsx";
 import ProjectLinks from "./ProjectLinks.jsx";
+import ThumbsUp from "./ThumbsUp.jsx";
 
 export default function ProjectCard({ project }) {
-  const { title, description, stack, image, imageAlt } = project;
+  const { id, title, description, stack, image, imageAlt } = project;
   return (
     <article className="card">
       <div className="card__frame">
@@ -13,6 +14,7 @@ export default function ProjectCard({ project }) {
       <p>{description}</p>
       <p className="muted small">{stack.join(", ")}</p>
       <ProjectLinks project={project} />
+      <ThumbsUp subject={`project/${id}`} title={title} />
     </article>
   );
 }

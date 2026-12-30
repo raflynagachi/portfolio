@@ -1,0 +1,28 @@
+# The local database for development. The live project's settings are in its dashboard.
+project_id = "portfolio"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+
+[studio]
+port = 54323
+
+# Not used, but the CLI only prints the keys when it is on.
+[auth]
+enabled = true
+
+[storage]
+enabled = false
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

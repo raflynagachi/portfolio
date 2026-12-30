@@ -17,7 +17,12 @@ const renderPages = {
   },
 };
 
+// The Go functions, when `npm run dev:api` runs. Without them the pages hide what needs them.
+const proxy = { "/api": "http://localhost:3001" };
+
 export default defineConfig(({ command }) => ({
+  server: { proxy },
+  preview: { proxy },
   plugins: [renderPages, imagetools()],
   build: { outDir: "build", ssrEmitAssets: true },
   // The build bundles React; the dev server must load it as a normal package.

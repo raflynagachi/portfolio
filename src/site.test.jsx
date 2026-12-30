@@ -9,6 +9,7 @@ import { projects } from "./content/projects.js";
 import { queue, start, step } from "./dragon.js";
 import { files, postImages, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
+import { start as startThumbsUp } from "./thumbs-up.js";
 
 afterEach(cleanup);
 
@@ -194,4 +195,58 @@ test("a repeated or backwards key does not use up one of the dragon's two queued
   turns = queue(queue(queue(turns, "right", "down"), "right", "down"), "right", "left");
   expect(turns).toEqual(["down", "left"]);
   expect(queue(turns, "right", "up")).toEqual(["down", "left"]);
+});
+
+test("every project and post has its own thumbs up", () => {
+  const subjects = () => [...document.querySelectorAll("[data-thumbs-up]")].map((button) => button.dataset.thumbsUp);
+  visit("/project");
+  expect(subjects()).toEqual(projects.map(({ id }) => `project/${id}`));
+  expect(new Set(subjects()).size).toBe(projects.length);
+  for (const { slug } of posts) {
+    cleanup();
+    visit(`/blog/${slug}`);
+    expect(subjects()).toEqual([`post/${slug}`]);
+  }
+  // The shape the server accepts.
+  for (const { slug } of posts) expect(slug).toMatch(/^[a-z0-9-]{1,100}$/);
+  for (const { id } of projects) expect(id).toMatch(/^[a-z0-9-]{1,100}$/);
+});
+
+test("a thumbs up can be given, is remembered, can be taken back, and says when it fails", async () => {
+  const store = {};
+  const sent = [];
+  let ok = true;
+  const fetch = async (url, options) => {
+    if (options) sent.push(JSON.parse(options.body));
+    return { ok, json: async () => (options ? { count: 12 } : { counts: {} }) };
+  };
+  const open = async () => {
+    cleanup();
+    visit(`/blog/${posts[0].slug}`);
+    const button = document.querySelector("[data-thumbs-up]");
+    await startThumbsUp([button], { fetch, storage: () => store });
+    return button;
+  };
+  const click = async (button) => {
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+
+  let button = await open();
+  expect(button.textContent).toContain("Liked it?");
+  await click(button);
+  expect(button.textContent).toMatch(/^Thanks!.*12$/);
+
+  button = await open();
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  await click(button);
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect(sent.map(({ given }) => given)).toEqual([true, false]);
+  expect(sent[0].visitor).toBe(sent[1].visitor);
+
+  ok = false;
+  await click(button);
+  expect(button.textContent).toContain("That didn't save");
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect((await open()).dataset.ready).toBeUndefined();
 });
