@@ -13,8 +13,10 @@ export default function ProjectCard({ project }) {
       <h2>{title}</h2>
       <p>{description}</p>
       <p className="muted small">{stack.join(", ")}</p>
-      <ProjectLinks project={project} />
-      <ThumbsUp subject={`project/${id}`} title={title} />
+      <div className="card__foot">
+        <ProjectLinks project={project} />
+        <ThumbsUp subject={`project/${id}`} title={title} />
+      </div>
     </article>
   );
 }

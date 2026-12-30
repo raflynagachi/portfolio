@@ -7,11 +7,11 @@ Do this once. Until it is done, the live site hides the thumbs up.
 
    ```sh
    npx supabase@3.8.0 login
-   npx supabase@3.8.0 link      # pick the portfolio project
-   npx supabase@3.8.0 db push   # shows what it will run, then asks
+   npx supabase@3.8.0 link               # pick the portfolio project
+   npx supabase@3.8.0 db push --remote   # shows what it will run, then asks
    ```
 
-   Run `db push` again whenever `supabase/migrations/` has a new file, before the code that needs it goes live.
+   Without `--remote` it only changes the database on your computer. Run it again whenever `supabase/migrations/` has a new file, before the code that needs it goes live.
 3. **Copy the settings to Vercel.** In the Vercel project, open Settings, then Environment Variables. Add these three, for **Production only**, so previews never touch real data:
 
    | Name | Value |
