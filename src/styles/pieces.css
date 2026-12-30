@@ -165,19 +165,20 @@ mark {
   }
 }
 
+/* As quiet as the links beside it, but still 44px tall to tap. */
 .thumbs-up {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0;
   border: 0;
-  border-radius: 22px;
-  background: var(--blue);
-  color: var(--ink);
+  background: none;
+  color: var(--muted);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   cursor: pointer;
+  transition: color 150ms;
 }
 
 /* Keeps its space, so nothing moves when it appears. */
@@ -185,15 +186,14 @@ mark {
   visibility: hidden;
 }
 
-.thumbs-up:hover {
-  background: var(--blue-strong);
-}
-
+.thumbs-up:hover,
 .thumbs-up[aria-pressed="true"] {
-  background: var(--green);
+  color: var(--ink);
 }
 
 .thumbs-up svg {
+  width: 16px;
+  height: 16px;
   fill: none;
 }
 
@@ -205,8 +205,15 @@ mark {
   display: none;
 }
 
-.card .thumbs-up {
-  margin-top: 8px;
+.card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+}
+
+.card__foot .thumbs-up {
+  margin-left: auto;
 }
 
 @media (scripting: none) {
