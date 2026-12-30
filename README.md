@@ -24,7 +24,7 @@ npm run dev
 | `npm run dev:api` | Run the Go functions against it (needs Go) |
 | `npm run test:api` | Test the Go functions |
 
-The thumbs up needs the last two running; without them it stays hidden. `npx supabase@3.8.0 stop` stops the database. To set up the live one, see [docs/supabase.md](docs/supabase.md).
+The thumbs up needs the last two running; without them it stays hidden. `npx supabase@3.8.0 stop` stops the database. To set up the live one, see [docs/supabase.md](docs/supabase.md), and [docs/email.md](docs/email.md) for the message form. Locally, `dev:api` prints emails instead of sending them.
 
 ## Edit the content
 

@@ -18,6 +18,9 @@ export default function Home() {
         </h1>
         <p className="lead">{profile.intro}</p>
         <p className="lead">{profile.now}</p>
+        <a className="more" href="/say-hi">
+          {ui.sayHi}
+        </a>
       </section>
 
       <section className="section wrap">

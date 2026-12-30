@@ -17,13 +17,16 @@ import (
 	"time"
 )
 
-const maxBody = 16 << 10
+const maxBody = 64 << 10
 
 // Server answers the requests. Without a database it answers 503, and the pages hide what needs one.
 type Server struct {
 	SupabaseURL string
 	SupabaseKey string
 	CronSecret  string
+	ResendURL   string
+	ResendKey   string
+	MessagesTo  string
 }
 
 var client = &http.Client{Timeout: 8 * time.Second}
@@ -34,6 +37,9 @@ func FromEnv() Server {
 		SupabaseURL: strings.TrimRight(os.Getenv("SUPABASE_URL"), "/"),
 		SupabaseKey: os.Getenv("SUPABASE_SECRET_KEY"),
 		CronSecret:  os.Getenv("CRON_SECRET"),
+		ResendURL:   "https://api.resend.com",
+		ResendKey:   os.Getenv("RESEND_API_KEY"),
+		MessagesTo:  os.Getenv("MESSAGES_TO"),
 	}
 }
 

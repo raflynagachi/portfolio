@@ -17,9 +17,10 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - `src/content/posts/*.md`: blog posts. `draft: true` shows a post in the dev server only; the Blog link appears in the build with the first finished post.
 - `src/dragon.js`: the game on the home page. It is shipped to browsers as written, so it must not import anything.
 - `src/thumbs-up.js`: the thumbs up on projects and posts; shipped as written, like the game.
+- `src/say-hi.js`: checks and sends the message form on `/say-hi`; shipped as written too.
 - `api/`: one small file per Vercel Function; the code and its tests are in `server/`. Don't add `main.go`, `cmd/api` or `cmd/server`: Vercel would take the repo for a Go app.
 - `supabase/migrations/`: the database. Only the Go functions may reach it; never add a policy or grant for `anon`. Add a new file for each change, don't edit an old one.
-- `docs/supabase.md`: how the live database is set up.
+- `docs/supabase.md`, `docs/email.md`: how the live database and the message form's emails are set up.
 - `src/analytics.js`: loads Vercel Web Analytics; bundled by Vite from `index.html`. In dev it only logs to the console.
 - `src/content/images.js`: `imageFor("projects/name")` finds a picture and returns its resized WebP variants. It throws if the file is missing.
 - `src/routes.js`: the single page table. The navigation, `<head>` tags, sitemap and prerenderer all read it.
@@ -43,8 +44,8 @@ Personal site of Rafly Rigan Nagachi. React 19 + Vite, plain JavaScript and CSS,
 - Colours live in `tokens.css` as `light-dark(light, dark)`; check both themes.
 - The look is minimal and flat: one column, one typeface, flat pastel blocks. No shadows, gradients or illustration.
 - Don't write facts about Rafly in JSX, and don't invent any (metrics, clients, quotes).
-- Rendering must work in Node: no `window`, `document`, current date or random values. There is no hydration, so effects and event handlers never run; the scripts for the theme button and the share menu are in `index.html`, and the game and the thumbs up have their own files.
+- Rendering must work in Node: no `window`, `document`, current date or random values. There is no hydration, so effects and event handlers never run; the scripts for the theme button and the share menu are in `index.html`, and the game, the thumbs up and the message form have their own files.
 - Show pictures from `src/content/` with `Picture`, which reserves their space and sets `srcset`.
-- Keep the URLs `/`, `/about` and `/project`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page. The site's address is `raflynagachi.id`; `vercel.json` sends the old `raflynagachi.vercel.app` there, except the Google verification file.
+- Keep the URLs `/`, `/about`, `/project` and `/say-hi`; they are already public. `/certification` is too: `vercel.json` redirects it to the certificates on the about page. The site's address is `raflynagachi.id`; `vercel.json` sends the old `raflynagachi.vercel.app` there, except the Google verification file.
 - Don't publish a phone number or email address on the site unless Rafly asks.
 - Think twice before adding a runtime dependency; React and `@vercel/analytics` are the only ones, and the site ships no framework code.

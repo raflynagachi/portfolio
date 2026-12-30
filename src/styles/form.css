@@ -1,0 +1,90 @@
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.form[hidden] {
+  display: none;
+}
+
+.form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.form input,
+.form textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--underline);
+  border-radius: var(--radius);
+  background: var(--ground);
+  color: inherit;
+  font: inherit;
+}
+
+.form textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.form :is(input, textarea):focus-visible {
+  border-radius: var(--radius);
+  outline-offset: 1px;
+}
+
+.form [aria-invalid] {
+  border-color: var(--ink);
+}
+
+.form__error {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--pink);
+  font-size: 0.875rem;
+}
+
+.form__error:empty {
+  display: none;
+}
+
+.form__problem,
+.form__sent {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--pink);
+}
+
+.form__sent {
+  background: var(--green);
+}
+
+/* It takes the focus so screen readers read it, but there is nothing to press. */
+.form__sent:focus {
+  outline: none;
+}
+
+.form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.form [aria-disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Sending needs the script. */
+@media (scripting: none) {
+  .form {
+    display: none;
+  }
+}

@@ -16,7 +16,7 @@ export default function App({ url }) {
       <main id="main" tabIndex={-1}>
         {createElement(page.Page, { post: page.post })}
       </main>
-      <Footer />
+      <Footer page={page} />
     </>
   );
 }

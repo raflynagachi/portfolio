@@ -7,6 +7,7 @@ import Home from "./pages/Home.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Post from "./pages/Post.jsx";
 import Projects from "./pages/Projects.jsx";
+import SayHi from "./pages/SayHi.jsx";
 
 // One entry per page; those with a label are in the navigation. The navigation, the <head> tags, the sitemap, llms.txt and the prerenderer all read this.
 export const pages = [
@@ -42,6 +43,12 @@ export const pages = [
         },
       ]
     : []),
+  {
+    path: "/say-hi",
+    title: `Say hi | ${profile.shortName}`,
+    description: `Send a message to ${profile.name}, a backend engineer in ${profile.city}.`,
+    Page: SayHi,
+  },
 ];
 
 const notFound = {
