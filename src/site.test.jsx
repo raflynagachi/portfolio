@@ -9,6 +9,7 @@ import { projects } from "./content/projects.js";
 import { queue, start, step } from "./dragon.js";
 import { files, postImages, renderDocument, renderFeed, renderLlmsTxt, renderSitemap } from "./entry-server.jsx";
 import { pages, routes } from "./routes.js";
+import { start as startForm } from "./say-hi.js";
 import { start as startThumbsUp } from "./thumbs-up.js";
 
 afterEach(cleanup);
@@ -18,7 +19,7 @@ const hrefs = () => screen.getAllByRole("link").map((link) => link.getAttribute(
 const template = '<html lang="en"><head><!--head--></head><body><!--app--></body></html>';
 
 test("the public addresses stay the same", () => {
-  expect(pages.map(({ path }) => path)).toEqual(["/", "/about", "/project", "/blog"]);
+  expect(pages.map(({ path }) => path)).toEqual(["/", "/about", "/project", "/blog", "/say-hi"]);
 });
 
 test.each(routes)("$path has one h1, is reachable and has all its text", ({ path, post }) => {
@@ -249,4 +250,50 @@ test("a thumbs up can be given, is remembered, can be taken back, and says when 
   expect(button.textContent).toContain("That didn't save");
   expect(button.getAttribute("aria-pressed")).toBe("false");
   expect((await open()).dataset.ready).toBeUndefined();
+});
+
+test("a message is checked, keeps its text when it fails, and is sent once", async () => {
+  visit("/say-hi");
+  const form = document.querySelector("form");
+  const sent = [];
+  let status = 503;
+  startForm(form, {
+    fetch: async (url, { body }) => {
+      sent.push(JSON.parse(body));
+      return { status };
+    },
+  });
+  const submit = async () => {
+    form.querySelector("button").click();
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+  const field = (label) => screen.getByLabelText(label);
+
+  await submit();
+  expect(sent).toHaveLength(0);
+  expect(document.activeElement).toBe(field("Your name"));
+  for (const label of ["Your name", "Your email", "Message"]) {
+    expect(field(label).getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(field(label).getAttribute("aria-describedby")).textContent).toBeTruthy();
+  }
+
+  field("Your name").value = "Sari";
+  field("Your email").value = "sari@example";
+  field("Message").value = "Hello";
+  await submit();
+  expect(sent).toHaveLength(0);
+  expect(document.activeElement).toBe(field("Your email"));
+
+  field("Your email").value = "sari@example.com";
+  await submit();
+  expect(document.querySelector("[data-problem]").hidden).toBe(false);
+  expect(field("Message").value).toBe("Hello");
+
+  status = 200;
+  form.querySelector("button").click();
+  await submit();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toEqual({ name: "Sari", email: "sari@example.com", body: "Hello", extra: "" });
+  expect(form.hidden).toBe(true);
+  expect(document.activeElement.textContent).toContain("Got it, thanks");
 });

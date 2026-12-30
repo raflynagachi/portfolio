@@ -2,6 +2,7 @@
 package main
 
 import (
+	"io"
 	"log"
 	"net/http"
 
@@ -10,6 +11,13 @@ import (
 
 func main() {
 	s := server.FromEnv()
+	// Emails are printed here instead of sent.
+	s.ResendURL, s.ResendKey, s.MessagesTo = "http://localhost:3001", "local", "naga@example.com"
+	http.HandleFunc("/emails", func(_ http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		log.Printf("email: %s", body)
+	})
+	http.HandleFunc("/api/messages", s.Messages)
 	http.HandleFunc("/api/thumbs-up", s.ThumbsUp)
 	http.HandleFunc("/api/daily", s.Daily)
 	log.Print("serving /api on http://localhost:3001")

@@ -119,3 +119,77 @@ func TestWithoutSettings(t *testing.T) {
 
 func thumbsUp(s Server) http.HandlerFunc { return s.ThumbsUp }
 func daily(s Server) http.HandlerFunc    { return s.Daily }
+
+// withEmail adds a fake Resend that answers with status, and remembers the emails.
+func withEmail(t *testing.T, s Server, status int) (Server, *[]string) {
+	t.Helper()
+	emails := []string{}
+	resend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		emails = append(emails, r.Header.Get("Idempotency-Key")+" "+string(body))
+		w.WriteHeader(status)
+	}))
+	t.Cleanup(resend.Close)
+	s.ResendURL, s.ResendKey, s.MessagesTo = resend.URL, "resend", "naga@example.com"
+	return s, &emails
+}
+
+const hello = `{"name":"Sari","email":"sari@example.com","body":"Hello"}`
+
+func TestAMessageIsSavedAndEmailed(t *testing.T) {
+	s, calls := fakeSupabase(t, 200, `"id-1"`)
+	s, emails := withEmail(t, s, 200)
+	w := httptest.NewRecorder()
+	s.Messages(w, post(hello))
+	if w.Code != 200 || len(*emails) != 1 || len(*calls) != 2 {
+		t.Fatalf("got %d, emails %v, calls %v", w.Code, *emails, *calls)
+	}
+	for _, part := range []string{"id-1 ", `"reply_to":"sari@example.com"`, `"to":["naga@example.com"]`, "Hello"} {
+		if !strings.Contains((*emails)[0], part) {
+			t.Errorf("%s is missing from %s", part, (*emails)[0])
+		}
+	}
+	if !strings.HasPrefix((*calls)[1], "message_emailed ") {
+		t.Errorf("calls: %v", *calls)
+	}
+}
+
+func TestAFailedEmailDoesNotFailTheVisitor(t *testing.T) {
+	s, calls := fakeSupabase(t, 200, `"id-1"`)
+	s, _ = withEmail(t, s, 500)
+	w := httptest.NewRecorder()
+	s.Messages(w, post(hello))
+	if w.Code != 200 || len(*calls) != 1 {
+		t.Errorf("got %d, calls %v; it must stay marked as not emailed", w.Code, *calls)
+	}
+}
+
+func TestMessageAnswers(t *testing.T) {
+	for name, test := range map[string]struct {
+		answer, body string
+		want, calls  int
+	}{
+		"too many attempts": {"null", hello, 429, 1},
+		"a bot":             {`"id"`, `{"name":"x","email":"x@example.com","body":"x","extra":"x"}`, 200, 0},
+		"no name":           {`"id"`, `{"name":" ","email":"x@example.com","body":"x"}`, 400, 0},
+		"no email":          {`"id"`, `{"name":"x","email":"x","body":"x"}`, 400, 0},
+		"two emails":        {`"id"`, `{"name":"x","email":"a@example.com, b@example.com","body":"x"}`, 400, 0},
+		"email with a name": {`"id"`, `{"name":"x","email":"A <a@example.com>","body":"x"}`, 400, 0},
+		"name on two lines": {`"id"`, `{"name":"x\ny","email":"a@example.com","body":"x"}`, 400, 0},
+		"too long":          {`"id"`, `{"name":"x","email":"a@example.com","body":"` + strings.Repeat("x", 5001) + `"}`, 400, 0},
+	} {
+		s, calls := fakeSupabase(t, 200, test.answer)
+		s, emails := withEmail(t, s, 200)
+		w := httptest.NewRecorder()
+		s.Messages(w, post(test.body))
+		if w.Code != test.want || len(*calls) != test.calls || len(*emails) != 0 {
+			t.Errorf("%s: got %d, calls %v, emails %v", name, w.Code, *calls, *emails)
+		}
+	}
+	s, _ := fakeSupabase(t, 200, "")
+	w := httptest.NewRecorder()
+	s.Messages(w, post(hello))
+	if w.Code != 503 {
+		t.Errorf("without email settings: got %d", w.Code)
+	}
+}

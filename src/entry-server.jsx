@@ -53,6 +53,7 @@ const pageData = {
   "/": () => ({ "@type": "ProfilePage", mainEntity: { "@id": personId } }),
   "/about": () => ({ "@type": "ProfilePage", mainEntity: { "@id": personId } }),
   "/project": () => ({ "@type": "CollectionPage", mainEntity: projectList() }),
+  "/say-hi": () => ({ "@type": "ContactPage", about: { "@id": personId } }),
 };
 
 function structuredData({ path, title, description, post }) {
