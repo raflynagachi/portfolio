@@ -20,6 +20,11 @@ npm run dev
 | `npm run preview` | Serve the finished build |
 | `npm test` | Run the tests |
 | `npm run lint` | Check the code |
+| `npm run dev:db` | Start a local Supabase (needs Docker) |
+| `npm run dev:api` | Run the Go functions against it (needs Go) |
+| `npm run test:api` | Test the Go functions |
+
+The thumbs up needs the last two running; without them it stays hidden. `npx supabase@3.8.0 stop` stops the database. To set up the live one, see [docs/supabase.md](docs/supabase.md).
 
 ## Edit the content
 

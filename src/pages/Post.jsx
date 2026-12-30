@@ -1,6 +1,7 @@
 import PostDate from "../components/PostDate.jsx";
 import ShareMenu from "../components/ShareMenu.jsx";
 import Tags from "../components/Tags.jsx";
+import ThumbsUp from "../components/ThumbsUp.jsx";
 import { ui } from "../content/ui.js";
 
 export default function Post({ post }) {
@@ -25,7 +26,10 @@ export default function Post({ post }) {
       {/* The HTML comes from our own Markdown files, never from visitors. */}
       {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
       <div className="post" dangerouslySetInnerHTML={{ __html: post.html }} />
-      <p className="section">
+      <div className="section">
+        <ThumbsUp subject={`post/${post.slug}`} title={post.title} />
+      </div>
+      <p>
         <a className="more" href="/blog">
           {ui.allPosts}
         </a>

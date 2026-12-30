@@ -24,6 +24,12 @@ export const ui = {
   feed: "RSS feed",
   allPosts: "All posts",
 
+  thumbsUp: {
+    ask: "Liked it?",
+    thanks: "Thanks!",
+    failed: "That didn't save",
+  },
+
   dragon: {
     title: "Naga means dragon",
     lead: "This one is hungry, and it only eats chillies.",

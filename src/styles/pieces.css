@@ -164,3 +164,53 @@ mark {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.thumbs-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--blue);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+/* Keeps its space, so nothing moves when it appears. */
+.thumbs-up:not([data-ready]) {
+  visibility: hidden;
+}
+
+.thumbs-up:hover {
+  background: var(--blue-strong);
+}
+
+.thumbs-up[aria-pressed="true"] {
+  background: var(--green);
+}
+
+.thumbs-up svg {
+  fill: none;
+}
+
+.thumbs-up[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.thumbs-up [data-count]:empty {
+  display: none;
+}
+
+.card .thumbs-up {
+  margin-top: 8px;
+}
+
+@media (scripting: none) {
+  .thumbs-up {
+    display: none;
+  }
+}
