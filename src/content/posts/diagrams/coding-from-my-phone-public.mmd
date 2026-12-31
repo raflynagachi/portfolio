@@ -1,0 +1,8 @@
+flowchart TD
+  visitors["Visitors<br>open the app"] -->|HTTPS| cloudflare["Cloudflare<br>hides the IP"]
+  bots["Bots<br>look for SSH"] -.->|"port 22, blocked"| firewall
+  subgraph vps["The VPS"]
+    firewall["Firewall<br>only lets Cloudflare in"] --> caddy["Caddy<br>web server"]
+    caddy --> app["My app<br>127.0.0.1 only"]
+  end
+  cloudflare -->|port 443| firewall

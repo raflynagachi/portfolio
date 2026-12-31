@@ -1,0 +1,11 @@
+flowchart TD
+  laptop["Laptop<br>SSH key"] --> tailscale["Tailscale<br>only my devices"]
+  phone["Phone<br>T3 Code app"] --> tailscale
+  subgraph vps["The VPS"]
+    subgraph user["Limited user, no admin rights"]
+      tmux["tmux<br>keeps it running"] -->|runs| t3["T3 Code<br>control panel"]
+      t3 -->|controls| claude["Claude Code<br>writes the code"]
+    end
+  end
+  tailscale -->|SSH| tmux
+  tailscale -->|pairing| t3
